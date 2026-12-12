@@ -6,7 +6,8 @@
  */
 import { useT, type MessageKey } from "@/i18n";
 import { formatCt, formatEuro, formatLitrePrice, formatMonthDay } from "@/lib/format";
-import { compareKorea, formatKrw, type KoreaData } from "@/lib/korea";
+import { compareKorea, formatKrw, koreaSeries, type KoreaData } from "@/lib/korea";
+import { KoreaTrend } from "./KoreaTrend";
 import type { Fuel } from "@/lib/types";
 
 interface KoreaCardProps {
@@ -33,6 +34,7 @@ export function KoreaCard({ data, fuel, today, national, litres, className = "" 
     { key: "korea", label: t("kr.rowKorea"), eur: c.eur, bar: "bg-ink", strong: true, krw: c.krw },
   ];
   const max = Math.max(...rows.map((r) => r.eur));
+  const series = koreaSeries(data, c.fuel);
 
   return (
     <section aria-labelledby="cmp-korea" className={`mt-4 rounded-[var(--radius-card)] bg-surface px-4 pt-4 pb-4 ${className}`}>
@@ -76,12 +78,13 @@ export function KoreaCard({ data, fuel, today, national, litres, className = "" 
         ))}
       </ul>
 
+      {series.length >= 7 && <KoreaTrend points={series} fuelName={fuelName} />}
+
       <p className="mt-3 text-xs leading-relaxed text-ink-3">
         {c.weekChangeKrw !== null && c.weekChangeKrw !== 0 && (
-          <>
+          <span className="block">
             {t(c.weekChangeKrw < 0 ? "kr.weekDown" : "kr.weekUp", { krw: formatKrw(Math.abs(c.weekChangeKrw), lang) })}
-            {" · "}
-          </>
+          </span>
         )}
         <span className="whitespace-nowrap">{t("kr.fx", { rate: formatKrw(c.krwPerEur, lang), date: formatMonthDay(data.fx.date, lang) })}</span>
       </p>
