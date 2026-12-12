@@ -162,13 +162,29 @@ test("compare tab: Korea card (preview) puts both countries on one euro scale", 
   const bars = card.getByRole("list", { name: "리터당 가격 비교 (유로)" });
   await expect(bars.getByRole("listitem")).toHaveCount(3);
   await expect(card.getByText(/1 € = .*원 \(ECB/)).toBeVisible();
+  // Daily trend in won: keyboard moves the readout.
+  const trend = card.getByRole("group", { name: /한국 휘발유 최근 \d+일/ });
+  await trend.focus();
+  await page.keyboard.press("Home");
+  await expect(card.locator("[aria-live=polite]")).toContainText("원");
   // Diesel switches the Korean product too.
   await page.getByRole("radio", { name: "Diesel" }).first().click();
   await expect(card.getByText(/한국 경유는 리터당/)).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
 });
 
+test("compare tab: real Korea file shows without the sample label", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
+  await page.getByRole("button", { name: "비교", exact: true }).click();
+  const card = page.getByRole("region", { name: /한국과 비교/ });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("샘플", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/한국 가격: 오피넷/)).toBeVisible();
+});
+
 test("compare tab: no Korea card without data", async ({ page }) => {
+  await page.route("**/data/korea.json", (route) => route.fulfill({ status: 404, body: "" }));
   await page.goto("/");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
   await page.getByRole("button", { name: "비교", exact: true }).click();
