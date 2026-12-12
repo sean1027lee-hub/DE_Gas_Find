@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useBenchmarks } from "@/hooks/useBenchmarks";
+import { useKorea } from "@/hooks/useKorea";
 import { useLocalHistory } from "@/hooks/useLocalHistory";
 import { useHydrated, useMediaQuery, useNow, useOnline } from "@/hooks/useClientState";
 import { useNearby } from "@/hooks/useNearby";
@@ -163,6 +164,7 @@ function AppInner() {
 
   // Local price context: the area's 3-year history, or today's live spread.
   const localArea = useLocalHistory(effectiveOrigin, data?.stations ?? null, data?.source ?? null, benchmarks);
+  const korea = useKorea(data?.source ?? null);
   const compareFuelEff = compareFuel ?? settings.fuel;
   const localModelFor = useCallback(
     (fuel: Fuel) => {
@@ -324,6 +326,7 @@ function AppInner() {
         onFuelChange={setCompareFuel}
         litres={settings.litres}
         local={compareModel}
+        korea={korea}
       />
     );
   } else if (tab === "favorites") {

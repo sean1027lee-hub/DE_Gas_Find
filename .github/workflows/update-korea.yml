@@ -1,0 +1,48 @@
+name: Update Korea fuel prices
+
+# Refreshes public/data/korea.json from Opinet (Korea National Oil Corporation)
+# and the ECB KRW reference rate. Does nothing until the repository secret
+# OPINET_API_KEY is set (free key: https://www.opinet.co.kr → Open API).
+# A commit by this workflow triggers a normal Vercel redeploy.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - scripts/update-korea.mjs
+      - scripts/korea-core.mjs
+      - .github/workflows/update-korea.yml
+  schedule:
+    # Daily 03:37 UTC (12:37 KST): after Opinet's midday update and the
+    # previous ECB reference rate (published ~16:00 CET on working days).
+    - cron: "37 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-korea
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update-korea.mjs
+        env:
+          OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- public/data/korea.json)" ]; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/korea.json
+          git commit -m "Update Korea fuel prices (Opinet, ECB)"
+          git pull --rebase origin master
+          git push origin HEAD:master
