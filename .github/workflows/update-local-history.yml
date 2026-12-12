@@ -1,0 +1,47 @@
+name: Update local price history
+
+# Builds public/local-history/ (weekly price ranges per postcode area, last 3 years)
+# from Tankerkönig's historical price data. Does nothing until the repository
+# secrets TANKERKOENIG_DATA_USER and TANKERKOENIG_DATA_TOKEN are set (see README).
+# The first backfill takes several runs: each run adds up to `max_weeks` weeks.
+on:
+  workflow_dispatch:
+    inputs:
+      max_weeks:
+        description: "Weeks to fetch in this run"
+        default: "20"
+  schedule:
+    # Daily 04:43 UTC: catches up the backfill, then only adds the newest week.
+    - cron: "43 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-local-history
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update-local-history.mjs --max-weeks "${{ github.event.inputs.max_weeks || '20' }}"
+        env:
+          TANKERKOENIG_DATA_USER: ${{ secrets.TANKERKOENIG_DATA_USER }}
+          TANKERKOENIG_DATA_TOKEN: ${{ secrets.TANKERKOENIG_DATA_TOKEN }}
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/local-history public/local-history)" ]; then
+            echo "No change"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/local-history public/local-history
+          git commit -m "Update local price history (Tankerkönig)"
+          git pull --rebase origin master
+          git push origin HEAD:master

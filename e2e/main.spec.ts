@@ -94,27 +94,58 @@ test("no axe violations on list and detail sheet", async ({ page }) => {
   }
 });
 
-test("compare tab: national trend, neighbours and taxes", async ({ page }) => {
+test("compare tab: local range first, then national trend, neighbours and taxes", async ({ page }) => {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   await page.goto("/");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
-  // Market context under the summary links to the compare tab.
-  await page.getByRole("button", { name: /독일 평균 휘발유/ }).click();
+  // Local price context under the summary links to the compare tab (mock mode: labelled sample).
+  const insight = page.getByRole("button", { name: /이 동네 평소 가격/ });
+  await expect(insight.getByText("샘플")).toBeVisible();
+  await expect(insight.getByRole("img", { name: /이 동네 평소 범위/ })).toBeVisible();
+  await insight.click();
   await expect(page.getByRole("heading", { name: "가격 비교" })).toBeVisible();
+  await expect(page.getByText(/우리 동네 평소 가격 · Super E10/)).toBeVisible();
+  await expect(page.getByText(/샘플 데이터예요/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "우리 동네 가격 추이" })).toBeVisible();
+
+  // Local chart: keyboard-explorable, announces the range too.
+  const local = page.getByRole("group", { name: /우리 동네 Super E10 주간 가격/ });
+  await local.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("[aria-live=polite]").filter({ hasText: /범위/ })).toHaveCount(1);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
+
+  // National view keeps the Oil Bulletin context.
+  await page.getByRole("radio", { name: "독일 전체" }).click();
   await expect(page.getByText(/최근 3년 평균\(/)).toBeVisible();
+  await expect(page.getByText(/E10이 따로 없어/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "이웃 나라와 비교" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "1리터 가격 중 세금" })).toBeVisible();
-
-  // Chart is keyboard-explorable.
   const chart = page.getByRole("group", { name: /주간 평균 가격 추이/ });
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("[aria-live=polite]").filter({ hasText: /주, 리터당/ })).toHaveCount(1);
 
-  await page.getByRole("radio", { name: "디젤" }).click();
+  await page.getByRole("radio", { name: "Diesel" }).first().click();
   await page.getByRole("button", { name: "EU 전체 보기" }).click();
   await expect(page.getByRole("heading", { name: "EU 27개국과 비교" })).toBeVisible();
-  expect((await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
+  for (const scheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.waitForTimeout(200);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
+    expect(results.violations.map((v) => `${scheme}: ${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+  }
+});
+
+test("without local history: today's live spread and why the national average is higher", async ({ page }) => {
+  await page.goto("/?scenario=nohistory");
+  await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
+  const insight = page.getByRole("button", { name: /오늘 이 주변 가격/ });
+  await expect(insight.getByText(/전국 평균은 Super 95/)).toBeVisible();
+  await insight.click();
+  await expect(page.getByRole("radio", { name: "우리 동네" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /오늘 이 주변 · Super E10/ })).toBeVisible();
+  await expect(page.getByText(/동네 3년 기록은 아직 준비 중/)).toBeVisible();
 });
 
 test("timing: '지금 넣을까?' explains the 12:00 rule with a 24-hour forecast", async ({ page }) => {

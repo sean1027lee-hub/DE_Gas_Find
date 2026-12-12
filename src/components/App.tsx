@@ -2,18 +2,19 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useBenchmarks } from "@/hooks/useBenchmarks";
+import { useLocalHistory } from "@/hooks/useLocalHistory";
 import { useHydrated, useMediaQuery, useNow, useOnline } from "@/hooks/useClientState";
 import { useNearby } from "@/hooks/useNearby";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { SsrLangContext, useT, type Lang, type MessageKey } from "@/i18n";
-import { benchmarkFuel, type BenchmarkFuel } from "@/lib/benchmarks";
 import { formatClock } from "@/lib/format";
+import { todaySpread } from "@/lib/localHistory";
 import { snapToGrid } from "@/lib/geo";
 import { rankStations } from "@/lib/pricing";
 import { scenario, scenarioClock } from "@/lib/scenario";
 import { favoritesStore, observationsStore, settingsStore, toggleFavorite, updateSettings } from "@/lib/store";
 import { addObservation, berlinClock, directionHitRate, learnCurve, TIMING_ENABLED, typicalOffsetCt } from "@/lib/timing";
-import { FUEL_LABELS, FUELS, type Station } from "@/lib/types";
+import { FUEL_LABELS, FUELS, type Fuel, type Station } from "@/lib/types";
 import { Attribution } from "./Attribution";
 import { Banner, BannerAction } from "./Banner";
 import { Button } from "./Button";
@@ -21,6 +22,7 @@ import { ControlDock } from "./ControlDock";
 import { FavoritesView } from "./FavoritesView";
 import { Header } from "./Header";
 import { RefreshIcon } from "./icons";
+import { buildLocalModel } from "./local-model";
 import { LocationSheet } from "./LocationSheet";
 import { MarketInsight } from "./MarketInsight";
 import { NearbyList } from "./NearbyList";
@@ -103,7 +105,7 @@ function AppInner() {
   const [locationOpen, setLocationOpen] = useState(false);
   const [timingOpen, setTimingOpen] = useState(false);
   const benchmarks = useBenchmarks();
-  const [compareFuel, setCompareFuel] = useState<BenchmarkFuel | null>(null);
+  const [compareFuel, setCompareFuel] = useState<Fuel | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const mainRef = useRef<HTMLElement>(null);
   const headerRef = useMeasuredVar("--header-h");
@@ -158,6 +160,20 @@ function AppInner() {
       hitRate: trusted ? hitRate : null,
     };
   }, [result, effectiveOrigin, now, observations, data, settings.fuel]);
+
+  // Local price context: the area's 3-year history, or today's live spread.
+  const localArea = useLocalHistory(effectiveOrigin, data?.stations ?? null, data?.source ?? null, benchmarks);
+  const compareFuelEff = compareFuel ?? settings.fuel;
+  const localModelFor = useCallback(
+    (fuel: Fuel) => {
+      if (!data || !effectiveOrigin) return null;
+      const r = rankStations(data.stations, { fuel, origin: effectiveOrigin, radiusKm: settings.radiusKm, sort: "price" });
+      return buildLocalModel(localArea, fuel, r.cheapest?.price ?? null, todaySpread(r.open.map((s) => s.price)), benchmarks);
+    },
+    [data, effectiveOrigin, settings.radiusKm, localArea, benchmarks],
+  );
+  const insightModel = useMemo(() => localModelFor(settings.fuel), [localModelFor, settings.fuel]);
+  const compareModel = useMemo(() => localModelFor(compareFuelEff), [localModelFor, compareFuelEff]);
 
   const fetchedAt = data ? new Date(data.fetchedAt) : null;
   const stale = !!fetchedAt && now.getTime() - fetchedAt.getTime() > STALE_MS;
@@ -286,11 +302,10 @@ function AppInner() {
         onSelect={() => openStation(result.cheapest!.station)}
       />
       {timing && <TimingCard model={timing} litres={settings.litres} onOpen={() => setTimingOpen(true)} />}
-      {benchmarks && (
+      {insightModel && (
         <MarketInsight
-          data={benchmarks}
+          model={insightModel}
           fuel={settings.fuel}
-          localCheapest={result.cheapest.price}
           onOpen={() => {
             setCompareFuel(null);
             setTab("compare");
@@ -305,9 +320,10 @@ function AppInner() {
     content = (
       <CompareView
         data={benchmarks}
-        fuel={compareFuel ?? benchmarkFuel(settings.fuel)}
+        fuel={compareFuelEff}
         onFuelChange={setCompareFuel}
         litres={settings.litres}
+        local={compareModel}
       />
     );
   } else if (tab === "favorites") {
