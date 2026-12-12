@@ -2,8 +2,9 @@
 // (© European Union, reuse under CC BY 4.0). Runs weekly in GitHub Actions.
 //   node scripts/update-benchmarks.mjs            → write JSON
 //   node scripts/update-benchmarks.mjs --inspect  → print workbook structure only
-import ExcelJS from "exceljs";
 import { writeFileSync, mkdirSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { readXlsx } from "./xlsx-reader.mjs";
 
 const SOURCE =
   "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx";
@@ -98,9 +99,8 @@ function addDays(iso, days) {
   return d.toISOString().slice(0, 10);
 }
 
-async function build(buf) {
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buf);
+/** Builds the benchmarks JSON from a workbook (see xlsx-reader.mjs). */
+export function build(wb) {
   const withTax = readPriceSheet(findSheet(wb, "with_tax"), "with_tax");
   const withoutTax = readPriceSheet(findSheet(wb, "wo_tax"), "wo_tax");
 
@@ -167,9 +167,7 @@ const cellText = (v) => {
   return String(typeof v === "object" ? JSON.stringify(v) : v).slice(0, 40);
 };
 
-async function inspect(buf) {
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buf);
+function inspect(wb) {
   for (const ws of wb.worksheets) {
     console.log(`\n=== SHEET "${ws.name}" rows=${ws.rowCount} cols=${ws.columnCount}`);
     for (const r of [1, 3, 4, 5]) {
@@ -181,12 +179,15 @@ async function inspect(buf) {
   }
 }
 
-const buf = await download(SOURCE);
-console.log(`downloaded ${buf.length} bytes`);
-if (process.argv.includes("--inspect")) {
-  await inspect(buf);
-} else {
-  const data = await build(buf);
+async function main() {
+  const buf = await download(SOURCE);
+  console.log(`downloaded ${buf.length} bytes`);
+  const wb = readXlsx(buf);
+  if (process.argv.includes("--inspect")) {
+    inspect(wb);
+    return;
+  }
+  const data = build(wb);
   mkdirSync("src/data", { recursive: true });
   writeFileSync(OUT, JSON.stringify(data) + "\n");
   const de = data.countries.find((c) => c.code === "DE");
@@ -194,3 +195,5 @@ if (process.argv.includes("--inspect")) {
   console.log(JSON.stringify(data.countries));
   console.log(JSON.stringify(data.germanyTax));
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
