@@ -27,6 +27,7 @@
   --accent-ink: #ffffff;
   --accent-soft: #e2eafc;
   --accent-soft-ink: #163fae;
+  --band: rgb(29 78 216 / 0.14);
   --board: #13171c;
   --board-line: #2b323a;
   --board-ink: #fff3d6;
@@ -64,6 +65,7 @@
   --accent-ink: #08101f;
   --accent-soft: #1b2744;
   --accent-soft-ink: #a9c4ff;
+  --band: rgb(122 165 255 / 0.22);
   --board: #050709;
   --board-line: #262d35;
   --board-ink: #fff0c9;
