@@ -150,6 +150,32 @@ test("default (no local history): today's live spread and why the national avera
   await expect(page.getByText("샘플", { exact: true })).toHaveCount(0);
 });
 
+test("compare tab: Korea card (preview) puts both countries on one euro scale", async ({ page }) => {
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  await page.goto("/?scenario=korea");
+  await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
+  await page.getByRole("button", { name: "비교", exact: true }).click();
+  const card = page.getByRole("region", { name: /한국과 비교/ });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("샘플", { exact: true })).toBeVisible();
+  await expect(card.getByText(/한국 휘발유는 리터당 .*원/)).toBeVisible();
+  const bars = card.getByRole("list", { name: "리터당 가격 비교 (유로)" });
+  await expect(bars.getByRole("listitem")).toHaveCount(3);
+  await expect(card.getByText(/1 € = .*원 \(ECB/)).toBeVisible();
+  // Diesel switches the Korean product too.
+  await page.getByRole("radio", { name: "Diesel" }).first().click();
+  await expect(card.getByText(/한국 경유는 리터당/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
+});
+
+test("compare tab: no Korea card without data", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
+  await page.getByRole("button", { name: "비교", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "가격 비교" })).toBeVisible();
+  await expect(page.getByRole("region", { name: /한국과 비교/ })).toHaveCount(0);
+});
+
 test("timing: '지금 넣을까?' explains the 12:00 rule with a 24-hour forecast", async ({ page }) => {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   await page.goto("/?at=10:30");

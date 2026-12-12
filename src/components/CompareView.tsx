@@ -22,6 +22,8 @@ import {
 import { formatCt, formatCtDiff, formatEuro, formatLitrePrice, formatMonthDay } from "@/lib/format";
 import { localStats, localWindow, type LocalPoint } from "@/lib/localHistory";
 import { FUEL_LABELS, FUELS, type Fuel } from "@/lib/types";
+import type { KoreaData } from "@/lib/korea";
+import { KoreaCard } from "./KoreaCard";
 import type { LocalModel } from "./local-model";
 import { PriceRangeBar, type RangeMarker } from "./PriceRangeBar";
 import { Segmented } from "./Segmented";
@@ -36,6 +38,8 @@ interface CompareViewProps {
   litres: number;
   /** Local history or today's live spread for `fuel`; null before the first result. */
   local: LocalModel | null;
+  /** Korea comparison data (Opinet + ECB), null when not available. */
+  korea: KoreaData | null;
 }
 
 type Range = 1 | 3 | 10;
@@ -102,7 +106,7 @@ function localYears(points: LocalPoint[]) {
     .sort((a, b) => b.year - a.year);
 }
 
-export function CompareView({ data, fuel, onFuelChange, litres, local }: CompareViewProps) {
+export function CompareView({ data, fuel, onFuelChange, litres, local, korea }: CompareViewProps) {
   const { t, lang } = useT();
   const [range, setRange] = useState<Range>(3);
   const [scopePref, setScope] = useState<Scope>("local");
@@ -526,6 +530,9 @@ export function CompareView({ data, fuel, onFuelChange, litres, local }: Compare
         </>
       )}
 
+      {/* South Korea */}
+      {korea && <KoreaCard data={korea} fuel={fuel} today={today} national={three.latest.price} litres={litres} />}
+
       {/* Countries */}
       <Card
         id="cmp-countries"
@@ -596,6 +603,7 @@ export function CompareView({ data, fuel, onFuelChange, litres, local }: Compare
         </a>{" "}
         {t("cmp.sourceSuffix")}
       </p>
+      {korea && !korea.sample && <p className="pt-2 text-xs leading-relaxed text-ink-3 lg:col-span-2">{t("kr.source")}</p>}
       {hasHistory && !local?.sample && <p className="pt-2 text-xs leading-relaxed text-ink-3 lg:col-span-2">{t("cmp.localSource")}</p>}
     </div>
   );
