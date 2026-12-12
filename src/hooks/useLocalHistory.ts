@@ -7,8 +7,9 @@ import { loadLocalArea, loadLocalIndex, resolveArea, sampleLocalArea, type Local
 import type { Station } from "@/lib/types";
 
 /**
- * Price history for the user's postcode area. Live data: the area file built by
- * the history workflow (null when there is none yet). Mock data: the labelled sample.
+ * Price history for the user's postcode area (optional feature). Live data: the
+ * area file built by the history workflow, null when it has never run. Mock data:
+ * none, like live without history; the labelled sample only with ?scenario=history.
  */
 export function useLocalHistory(
   origin: LatLng | null,
@@ -36,7 +37,6 @@ export function useLocalHistory(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, stations]);
 
-  if (scenario() === "nohistory") return null;
-  if (source === "mock") return sample;
+  if (source === "mock") return scenario() === "history" ? sample : null;
   return live && live.key === key ? live.area : null;
 }

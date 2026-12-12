@@ -70,7 +70,7 @@ test("works offline with the last result and labels it", async ({ page, context 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
-  await expect(page.getByRole("button", { name: /가격 .* 기준/ })).toContainText("오프라인");
+  await expect(page.getByRole("button", { name: /^가격 .* 기준/ })).toContainText("오프라인");
   await context.setOffline(false);
 });
 
@@ -96,9 +96,9 @@ test("no axe violations on list and detail sheet", async ({ page }) => {
 
 test("compare tab: local range first, then national trend, neighbours and taxes", async ({ page }) => {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
-  await page.goto("/");
+  await page.goto("/?scenario=history");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
-  // Local price context under the summary links to the compare tab (mock mode: labelled sample).
+  // Optional local history (preview: labelled sample) links to the compare tab.
   const insight = page.getByRole("button", { name: /이 동네 평소 가격/ });
   await expect(insight.getByText("샘플")).toBeVisible();
   await expect(insight.getByRole("img", { name: /이 동네 평소 범위/ })).toBeVisible();
@@ -137,15 +137,17 @@ test("compare tab: local range first, then national trend, neighbours and taxes"
   }
 });
 
-test("without local history: today's live spread and why the national average is higher", async ({ page }) => {
-  await page.goto("/?scenario=nohistory");
+test("default (no local history): today's live spread and why the national average is higher", async ({ page }) => {
+  await page.goto("/");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
   const insight = page.getByRole("button", { name: /오늘 이 주변 가격/ });
   await expect(insight.getByText(/전국 평균은 Super 95/)).toBeVisible();
   await insight.click();
   await expect(page.getByRole("radio", { name: "우리 동네" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /오늘 이 주변 · Super E10/ })).toBeVisible();
-  await expect(page.getByText(/동네 3년 기록은 아직 준비 중/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /오늘 이 주변 최저가 · Super E10/ })).toBeVisible();
+  await expect(page.getByText(/독일 전국 평균보다 리터당/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /독일 전국 평균 · 휘발유/ })).toBeVisible();
+  await expect(page.getByText("샘플", { exact: true })).toHaveCount(0);
 });
 
 test("timing: '지금 넣을까?' explains the 12:00 rule with a 24-hour forecast", async ({ page }) => {

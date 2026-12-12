@@ -1,13 +1,13 @@
 /**
  * UI state previews via the page URL, e.g. /?scenario=offline or /?at=11:50.
  * Server-side scenarios (empty, error, loading, night, at) only take effect in
- * mock mode; the client-side ones (denied, offline, nohistory = no local price
- * history, as before the history workflow has run) only change what this
+ * mock mode; the client-side ones (denied, offline, history = show the labelled
+ * sample of the optional local price history) only change what this
  * browser simulates. Without the parameter nothing changes.
  */
-export type Scenario = "loading" | "empty" | "error" | "night" | "denied" | "offline" | "nohistory";
+export type Scenario = "loading" | "empty" | "error" | "night" | "denied" | "offline" | "history";
 
-const ALL: Scenario[] = ["loading", "empty", "error", "night", "denied", "offline", "nohistory"];
+const ALL: Scenario[] = ["loading", "empty", "error", "night", "denied", "offline", "history"];
 
 let cached: { scenario: Scenario | null; at: string | null } | null = null;
 
@@ -29,7 +29,7 @@ export function scenario(): Scenario | null {
 export function apiQuery(): string {
   const { scenario: s, at } = read();
   const p = new URLSearchParams();
-  if (s && s !== "denied" && s !== "offline" && s !== "nohistory") p.set("scenario", s);
+  if (s && s !== "denied" && s !== "offline" && s !== "history") p.set("scenario", s);
   if (at) p.set("at", at);
   const str = p.toString();
   return str ? `&${str}` : "";
