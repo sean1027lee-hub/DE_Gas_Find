@@ -4,15 +4,14 @@ name: Update local price history
 # from Tankerkönig's historical price data. Does nothing until the repository
 # secrets TANKERKOENIG_DATA_USER and TANKERKOENIG_DATA_TOKEN are set (see README).
 # The first backfill takes several runs: each run adds up to `max_weeks` weeks.
+# Optional feature, currently not used: manual runs only. To turn it on, set the
+# secrets and add back a schedule, e.g. cron "43 4 * * *" (daily 04:43 UTC).
 on:
   workflow_dispatch:
     inputs:
       max_weeks:
         description: "Weeks to fetch in this run"
         default: "20"
-  schedule:
-    # Daily 04:43 UTC: catches up the backfill, then only adds the newest week.
-    - cron: "43 4 * * *"
 
 permissions:
   contents: write

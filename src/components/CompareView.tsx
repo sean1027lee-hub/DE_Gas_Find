@@ -347,7 +347,72 @@ export function CompareView({ data, fuel, onFuelChange, litres, local }: Compare
         </>
       ) : (
         <>
-          {/* Headline: this week vs. the last three years (national) */}
+          {local?.kind === "today" && local.spread && today !== null ? (
+            <>
+              {/* Headline without history: today's cheapest around the user, national as context */}
+              <section
+                aria-labelledby="cmp-now"
+                className="mt-4 rounded-[var(--radius-card)] bg-board px-4 pt-3.5 pb-4 text-board-ink ring-1 ring-board-line lg:col-span-2"
+              >
+                <h2 id="cmp-now" className="text-meta text-board-ink-2">
+                  {t("cmp.todayNowLabel", { fuel: fuelName, n: local.spread.count })}
+                </h2>
+                <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+                  <span className="num text-display-md leading-[1.05] font-extrabold tracking-[-0.04em]">
+                    {today.toFixed(3).split(".")[0]}
+                    <span className="price-comma">,</span>
+                    {today.toFixed(3).split(".")[1]}
+                    <span className="ml-1.5 font-sans text-lg font-semibold tracking-normal text-board-ink-2">€/L</span>
+                  </span>
+                </div>
+                <p className="mt-0.5 text-meta text-board-ink-2">
+                  {t("cmp.todayRange", { low: formatLitrePrice(local.spread.min), high: formatLitrePrice(local.spread.max) })}
+                </p>
+                <div className="mt-3">
+                  <PriceRangeBar
+                    tone="board"
+                    low={local.spread.min}
+                    high={local.spread.max}
+                    markers={[
+                      { value: local.spread.median, label: t("local.bar.middle", { price: short(local.spread.median) }), kind: "median" },
+                      { value: today, label: t("local.bar.today", { price: short(today) }), kind: "today" },
+                      { value: three.latest.price, label: t("local.bar.national", { price: short(three.latest.price) }), kind: "national" },
+                    ]}
+                    ariaLabel={t("local.bar.ariaToday", {
+                      fuel: fuelName,
+                      low: formatLitrePrice(local.spread.min),
+                      high: formatLitrePrice(local.spread.max),
+                      median: formatLitrePrice(local.spread.median),
+                    })}
+                  />
+                </div>
+                <p className="mt-2 text-ui leading-relaxed">
+                  <strong className="font-semibold">
+                    {t(today <= three.latest.price ? "cmp.todayVsNationalLower" : "cmp.todayVsNationalHigher", {
+                      ct: formatCt(Math.abs(today - three.latest.price)),
+                    })}
+                  </strong>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-board-ink-2">{t("local.whyHigher")}</p>
+              </section>
+
+              {/* National average as context */}
+              <Card id="cmp-national" title={t("cmp.nationalTitle", { fuel: natFuelName })} sub={t("cmp.nationalSub", { date: day(three.latest.date) })}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-display-sm font-extrabold tracking-[-0.03em]">{formatLitrePrice(three.latest.price)}</span>
+                  <TierBadge tier={verdict} className="px-2 py-1 text-sm">
+                    {t("local.verdict", { verdict: t(`verdict.${verdict}`) })}
+                  </TierBadge>
+                </div>
+                <p className="mt-2 text-ui leading-relaxed">
+                  {t(diff3y >= 0 ? "cmp.higher" : "cmp.lower", { avg: formatLitrePrice(three.average), ct: formatCt(Math.abs(diff3y)) })}
+                </p>
+                <p className="mt-0.5 text-meta text-ink-2">{percentileText}</p>
+                {fuel === "e10" && <p className="mt-2 text-xs leading-relaxed text-ink-2">{t("cmp.e10Note")}</p>}
+              </Card>
+            </>
+          ) : (
+          // Headline: this week vs. the last three years (national)
           <section
             aria-labelledby="cmp-now"
             className="mt-4 rounded-[var(--radius-card)] bg-board px-4 pt-3.5 pb-4 text-board-ink ring-1 ring-board-line lg:col-span-2"
@@ -374,27 +439,6 @@ export function CompareView({ data, fuel, onFuelChange, litres, local }: Compare
             <p className="mt-0.5 text-meta text-board-ink-2">{percentileText}</p>
             {fuel === "e10" && <p className="mt-2 text-xs leading-relaxed text-board-ink-2">{t("cmp.e10Note")}</p>}
           </section>
-
-          {/* Without local history: today's live spread around the user vs. national */}
-          {local?.kind === "today" && local.spread && (
-            <Card id="cmp-today" title={t("cmp.noLocalTitle", { fuel: fuelName })} sub={t("cmp.noLocalSub")}>
-              <PriceRangeBar
-                low={local.spread.min}
-                high={local.spread.max}
-                markers={[
-                  { value: local.spread.median, label: t("local.bar.middle", { price: short(local.spread.median) }), kind: "median" },
-                  ...(today !== null ? [{ value: today, label: t("local.bar.today", { price: short(today) }), kind: "today" } as RangeMarker] : []),
-                  { value: three.latest.price, label: t("local.bar.national", { price: short(three.latest.price) }), kind: "national" },
-                ]}
-                ariaLabel={t("local.bar.ariaToday", {
-                  fuel: fuelName,
-                  low: formatLitrePrice(local.spread.min),
-                  high: formatLitrePrice(local.spread.max),
-                  median: formatLitrePrice(local.spread.median),
-                })}
-              />
-              <p className="mt-2 text-meta leading-relaxed text-ink-2">{t("local.whyHigher")}</p>
-            </Card>
           )}
 
           {/* What it means for one fill-up */}
