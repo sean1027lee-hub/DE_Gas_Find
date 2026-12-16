@@ -2,6 +2,15 @@
 import type { Messages } from "./ko";
 
 export const en: Messages = {
+  "pref.target": "Target price",
+  "pref.reached": "{n} at or below target",
+  "pref.gap": "{diff} to target",
+  "pref.all": "Show all",
+  "pref.save": "Save",
+  "pref.clear": "Clear",
+  "pref.local": "Saved in this browser only. Clearing site data resets these values.",
+  "pref.efficiency": "Fuel economy (optional)",
+  "pref.invalid": "Enter a value between {min} and {max}.",
   "app.name": "Tankpreis",
   "common.close": "Close",
   "common.retry": "Try again",
@@ -294,6 +303,7 @@ export const en: Messages = {
   "nav.apple": "Apple Maps",
   "nav.google": "Google Maps",
 
+  "map.center": "Return to search area",
   "map.region": "Fuel price map",
   "map.loading": "Loading map",
   "map.failed": "Couldn't load the map",

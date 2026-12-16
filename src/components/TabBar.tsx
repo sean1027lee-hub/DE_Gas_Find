@@ -14,7 +14,7 @@ const TABS: { id: Tab; label: MessageKey; Icon: typeof NearbyIcon }[] = [
 export function TabBar({ tab, onChange, favoriteCount }: { tab: Tab; onChange: (t: Tab) => void; favoriteCount: number }) {
   const { t } = useT();
   return (
-    <nav aria-label={t("tab.nav")} className="pb-safe border-t border-line">
+    <nav aria-label={t("tab.nav")} className="pb-safe bg-surface border-t border-line">
       <ul className="flex">
         {TABS.map(({ id, label, Icon }) => {
           const active = id === tab;

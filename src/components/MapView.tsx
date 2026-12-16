@@ -15,7 +15,7 @@ import { navUrl, type NavApp } from "@/lib/nav";
 import type { PriceTier, RankResult, RankedStation } from "@/lib/pricing";
 import type { Station } from "@/lib/types";
 import { Button, LinkButton } from "./Button";
-import { CloseIcon, MapIcon, NavigationIcon } from "./icons";
+import { LocateIcon, CloseIcon, MapIcon, NavigationIcon } from "./icons";
 import { AnimatedPrice } from "./Price";
 import { StatusMessage } from "./StatusMessage";
 import { nameWithoutBrand, stationTitle } from "./station-text";
@@ -34,6 +34,8 @@ const PIN_CLASS: Record<PriceTier, string> = {
 };
 
 interface MapViewProps {
+  previewId: string | null;
+  onPin?: (id: string) => void;
   result: RankResult | null;
   origin: LatLng | null;
   radiusKm: number;
@@ -145,7 +147,7 @@ function declutterMarkers(map: MlMap, list: Entry[], selectedId: string | null) 
   }
 }
 
-export default function MapView({ result, origin, radiusKm, dark, navApp, onSelect, onShowList }: MapViewProps) {
+export default function MapView({ previewId, onPin, result, origin, radiusKm, dark, navApp, onSelect, onShowList }: MapViewProps) {
   const { t, lang } = useT();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -154,10 +156,15 @@ export default function MapView({ result, origin, radiusKm, dark, navApp, onSele
   const [failed, setFailed] = useState(() => typeof window !== "undefined" && !webglSupported());
   const [styleReady, setStyleReady] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const pinCallback = useRef(onPin);
+  useEffect(() => {
+    pinCallback.current = onPin;
+  }, [onPin]);
+
   const selectedRef = useRef<string | null>(null);
   useEffect(() => {
-    selectedRef.current = selectedId;
-  }, [selectedId]);
+    selectedRef.current = previewId ?? selectedId;
+  }, [previewId, selectedId]);
 
   // Create the map once.
   useEffect(() => {
@@ -251,7 +258,10 @@ export default function MapView({ result, origin, radiusKm, dark, navApp, onSele
     if (!result) return;
     const items = [...result.closed, ...[...result.open].sort((a, b) => b.price - a.price)];
     markers.current = items.map((item, i) => {
-      const el = markerElement(item, lang, () => setSelectedId(item.station.id));
+      const el = markerElement(item, lang, () => {
+        setSelectedId(item.station.id);
+        pinCallback.current?.(item.station.id);
+      });
       el.style.zIndex = String(item.isCheapest ? 1000 : i);
       el.dataset.z = el.style.zIndex;
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -4] })
@@ -266,8 +276,8 @@ export default function MapView({ result, origin, radiusKm, dark, navApp, onSele
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    declutterMarkers(map, markers.current, selectedId);
-  }, [selectedId]);
+    declutterMarkers(map, markers.current, previewId ?? selectedId);
+  }, [previewId, selectedId]);
 
   // Escape clears the selection.
   useEffect(() => {
@@ -294,6 +304,14 @@ export default function MapView({ result, origin, radiusKm, dark, navApp, onSele
   return (
     <div className="relative h-full w-full">
       <div ref={container} className="h-full w-full" role="region" aria-label={t("map.region")} />
+
+      {origin && !selected && (
+        <button type="button" aria-label={t("map.center")}
+          className="absolute right-3 bottom-16 grid size-12 place-items-center rounded-full bg-surface text-accent shadow-md"
+          onClick={() => mapRef.current?.fitBounds(boundsFor(origin, radiusKm), { padding: 24, duration: 0 })}>
+          <LocateIcon size={22} />
+        </button>
+      )}
 
       {cheapest && !selected && (
         <button
@@ -351,7 +369,7 @@ function MapCard({
   return (
     <section
       aria-label={name}
-      className="animate-sheet-in absolute inset-x-3 bottom-3 rounded-[16px] bg-surface p-3.5 shadow-[0_6px_24px_rgb(0_0_0/0.25)]"
+      className="animate-sheet-in absolute inset-x-3 bottom-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_6px_24px_rgb(0_0_0/0.25)]"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">

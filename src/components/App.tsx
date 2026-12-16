@@ -108,6 +108,7 @@ function AppInner() {
   const benchmarks = useBenchmarks();
   const [compareFuel, setCompareFuel] = useState<Fuel | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const headerRef = useMeasuredVar("--header-h");
   const dockRef = useMeasuredVar("--dock-h");
@@ -280,6 +281,12 @@ function AppInner() {
 
   const mapView = (
     <MapView
+      previewId={split ? previewId : null}
+      onPin={split ? (id) => {
+        const row = mainRef.current?.querySelector<HTMLElement>(`[data-station="${CSS.escape(id)}"]`);
+        row?.scrollIntoView({ block: "center" });
+        row?.querySelector("button")?.focus({ preventScroll: true });
+      } : undefined}
       result={result}
       origin={effectiveOrigin}
       radiusKm={settings.radiusKm}
@@ -304,16 +311,6 @@ function AppInner() {
         onSelect={() => openStation(result.cheapest!.station)}
       />
       {timing && <TimingCard model={timing} litres={settings.litres} onOpen={() => setTimingOpen(true)} />}
-      {insightModel && (
-        <MarketInsight
-          model={insightModel}
-          fuel={settings.fuel}
-          onOpen={() => {
-            setCompareFuel(null);
-            setTab("compare");
-          }}
-        />
-      )}
     </>
   );
 
@@ -355,6 +352,18 @@ function AppInner() {
         sort={settings.sort}
         favoriteIds={favoriteIds}
         onSelect={(s) => openStation(s)}
+        key={settings.fuel + String(settings.targets[settings.fuel])}
+        target={offline || stale || nearby.status === "error" ? undefined : settings.targets[settings.fuel]}
+        bottom={insightModel && (
+          <MarketInsight
+            model={insightModel}
+            fuel={settings.fuel}
+            onOpen={() => {
+              setCompareFuel(null);
+              setTab("compare");
+            }}
+          />
+        )}
         top={listTop}
       />
     );
@@ -446,7 +455,13 @@ function AppInner() {
     <>
       {split ? (
         <div className="grid min-h-dvh grid-cols-[440px_minmax(0,1fr)]">
-          <div className="min-w-0 border-r border-line">{page}</div>
+          <div className="min-w-0 border-r border-line"
+            onPointerOver={e => setPreviewId((e.target as Element).closest<HTMLElement>("[data-station]")?.dataset.station ?? null)}
+            onPointerLeave={() => setPreviewId(null)}
+            onFocus={e => setPreviewId(e.target.closest<HTMLElement>("[data-station]")?.dataset.station ?? null)}
+            onBlur={() => setPreviewId(null)}>
+            {page}
+          </div>
           <aside className="sticky top-0 h-dvh" aria-label={t("map.region")}>
             {mapView}
           </aside>

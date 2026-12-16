@@ -17,7 +17,7 @@ interface ControlDockProps {
 export function ControlDock({ fuel, radiusKm, view, showViewToggle = true }: ControlDockProps) {
   const { t } = useT();
   return (
-    <section aria-label={t("dock.region")} className="space-y-2 px-3 pt-2.5 pb-2">
+    <section aria-label={t("dock.region")} className="control-dock space-y-1.5 bg-surface px-3 pt-2.5 pb-2">
       <div className="flex flex-wrap items-center gap-2">
         <Segmented
           label={t("dock.fuel")}
@@ -28,7 +28,7 @@ export function ControlDock({ fuel, radiusKm, view, showViewToggle = true }: Con
             label: <span lang="de">{FUEL_SHORT_LABELS[f]}</span>,
             ariaLabel: FUEL_LABELS[f],
           }))}
-          className="min-w-[min(100%,14rem)] flex-1"
+          className="min-w-[min(100%,12.75rem)] flex-1"
         />
         {showViewToggle && (
           <Segmented
@@ -39,7 +39,7 @@ export function ControlDock({ fuel, radiusKm, view, showViewToggle = true }: Con
               { value: "list", label: <ListIcon size={20} />, ariaLabel: t("dock.list") },
               { value: "map", label: <MapIcon size={20} />, ariaLabel: t("dock.map") },
             ]}
-            className="w-[6.5rem]"
+            className="w-[6rem] grow sm:grow-0"
           />
         )}
       </div>

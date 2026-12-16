@@ -9,7 +9,8 @@ import { Button } from "./Button";
 import { ChevronRightIcon, HomeIcon } from "./icons";
 import { PlaceSearch } from "./PlaceSearch";
 import { Segmented } from "./Segmented";
-import { Stepper } from "./Stepper";
+import { PreferenceField } from "./PreferenceField";
+
 
 /** Optional contact line for the privacy notice (Vercel env NEXT_PUBLIC_CONTACT). */
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT?.trim() ?? "";
@@ -63,21 +64,35 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
         </button>
       </Section>
 
+      <Section title={t("pref.target")} note={t("pref.local")}>
+        <PreferenceField key={settings.fuel + String(settings.targets[settings.fuel])}
+          label={FUEL_LABELS[settings.fuel] + " · €/L"} value={settings.targets[settings.fuel]}
+          min={0.001} max={9.999} digits={3} step={0.01}
+          onSave={v => updateSettings({ targets: { ...settings.targets, [settings.fuel]: v } })} />
+      </Section>
+
       <Section title={t("set.litresTitle")} note={t("set.litresNote", { litres: settings.litres })}>
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-          <span className="text-base">{t("set.litres")}</span>
-          <Stepper
-            label={t("set.litres")}
-            decreaseLabel={t("set.decrease", { label: t("set.litres") })}
-            increaseLabel={t("set.increase", { label: t("set.litres") })}
-            value={settings.litres}
-            onChange={(v) => updateSettings({ litres: v })}
-            min={10}
-            max={120}
-            step={5}
-            format={(v) => `${v} L`}
-          />
+        <PreferenceField key={settings.litres} label={t("set.litres") + " · L"} value={settings.litres}
+          min={10} max={120} digits={0} step={5} required
+          onSave={v => { if (v !== undefined) updateSettings({ litres: v }); }} />
+        <div className="flex flex-wrap gap-2 px-4 pb-3">
+          {[20, 30, 40, 50].map(litres => (
+            <button key={litres} aria-pressed={settings.litres === litres}
+              className="min-h-11 flex-1 rounded-xl bg-surface-2 text-sm font-bold aria-pressed:bg-accent aria-pressed:text-accent-ink"
+              onClick={() => updateSettings({ litres })}>{litres} L</button>
+          ))}
         </div>
+      </Section>
+      <Section title={t("pref.efficiency")} note={t("pref.local")}>
+        <div className="px-4 pt-3">
+          <Segmented<Settings["efficiencyUnit"]> label={t("pref.efficiency")} value={settings.efficiencyUnit}
+            options={[{ value: "L/100 km", label: "L/100 km" }, { value: "km/L", label: "km/L" }]}
+            onChange={efficiencyUnit => updateSettings({ efficiencyUnit })} />
+        </div>
+        <PreferenceField key={settings.efficiencyUnit + String(settings.efficiency)} label={settings.efficiencyUnit}
+          value={settings.efficiency && settings.efficiencyUnit === "km/L" ? 100 / settings.efficiency : settings.efficiency}
+          min={1} max={100} digits={2} step={0.1}
+          onSave={v => updateSettings({ efficiency: v && settings.efficiencyUnit === "km/L" ? 100 / v : v })} />
       </Section>
 
       <Section title={t("set.nav")}>

@@ -36,18 +36,32 @@ export function HeroCard({ cheapest, average, count, fuel, radiusKm, litres, sta
   return (
     <section
       aria-labelledby="hero-label"
-      className={`overflow-hidden rounded-[var(--radius-card)] bg-board text-board-ink ring-1 ring-board-line transition-opacity ${stale ? "opacity-75" : ""}`}
+      className={`price-board relative isolate overflow-hidden rounded-[var(--radius-card)] bg-board text-board-ink ring-1 ring-board-line transition-opacity ${stale ? "opacity-75" : ""}`}
     >
+      <svg aria-hidden="true" viewBox="0 0 180 140" className="pointer-events-none absolute top-0 right-0 -z-10 h-36 w-1/2" preserveAspectRatio="xMaxYMin slice">
+        <g fill="none" stroke="#8ac4ff" strokeOpacity=".16">
+          {Array.from({ length: 14 }, (_, i) => (
+            <path key={i} transform={`translate(${i * 7} ${i * 3})`}
+              d="M56 -58C129 25 7 11 63 67S184 62 206 151" />
+          ))}
+        </g>
+      </svg>
       <button type="button" onClick={onSelect} className="block w-full px-4 pt-3.5 pb-2 text-left active:opacity-90" aria-describedby="hero-saving">
         <span className="flex items-center justify-between gap-2 text-meta text-board-ink-2">
           <span id="hero-label">{t("hero.label", { fuel: FUEL_LABELS[fuel], radius: radiusKm })}</span>
           <ChevronRightIcon size={18} className="shrink-0" />
         </span>
-        <span className="mt-0.5 flex flex-wrap items-end justify-between gap-x-3">
-          <AnimatedPrice price={price} label={t("a11y.cheapestNearby")} className="text-display leading-[1.05] font-extrabold tracking-[-0.045em]" />
-          <span className="tnum pb-2 text-ui font-medium">{formatDistance(distanceKm)}</span>
+        <span className="my-1 flex flex-wrap items-center justify-between gap-x-3">
+          <span className="inline-flex items-baseline gap-2">
+            <AnimatedPrice price={price} label={t("a11y.cheapestNearby")} className="text-display leading-[1.05] font-extrabold tracking-[-0.045em]" />
+            <span className="text-sm font-semibold text-board-ink-2">€/L</span>
+          </span>
+          <span className="flex flex-col items-end">
+            <span className="tnum text-base font-bold">{formatDistance(distanceKm)}</span>
+            <span className="text-meta text-emerald-200">{t("status.open")}</span>
+          </span>
         </span>
-        <span className="block truncate text-base">
+        <span className="block text-base leading-tight [overflow-wrap:anywhere]">
           <strong className="font-semibold" lang="de">
             {stationTitle(station)}
           </strong>
@@ -59,7 +73,7 @@ export function HeroCard({ cheapest, average, count, fuel, radiusKm, litres, sta
         </span>
         <span className="sr-only">{t("hero.details")}</span>
       </button>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-board-line px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-board border-t border-board-line px-4 py-2.5">
         <p id="hero-saving" className="min-w-[min(100%,12rem)] flex-1 text-sm leading-snug">
           {count <= 1
             ? t("hero.onlyOne")

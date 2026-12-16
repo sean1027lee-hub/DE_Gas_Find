@@ -33,6 +33,9 @@ export interface Settings {
   theme: Theme;
   /** Litres for the "you save x €" line. */
   litres: number;
+  targets: Partial<Record<Fuel, number>>;
+  efficiency?: number; // L/100 km
+  efficiencyUnit: "L/100 km" | "km/L";
   home: Place;
   locationMode: LocationMode;
   /** Last searched place when locationMode = "place". */
@@ -51,6 +54,8 @@ export const DEFAULT_SETTINGS: Settings = {
   navApp: "apple",
   theme: "system",
   litres: 50,
+  targets: {},
+  efficiencyUnit: "L/100 km",
   home: { ...DARMSTADT, label: "Darmstadt" },
   locationMode: "gps",
   place: null,
@@ -148,6 +153,10 @@ export const settingsStore = createStore<Settings>(KEYS.settings, DEFAULT_SETTIN
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Settings & { discount?: unknown };
   delete merged.discount; // removed feature (Fleet Card) — drop stale stored value
   if (!RADII.includes(merged.radiusKm)) merged.radiusKm = DEFAULT_SETTINGS.radiusKm;
+  if (!isObject(merged.targets)) merged.targets = {};
+  merged.targets = Object.fromEntries(Object.entries(merged.targets).filter(([, n]) => typeof n === "number" && n > 0 && n < 10));
+  if (merged.efficiencyUnit !== "km/L") merged.efficiencyUnit = "L/100 km";
+  if (typeof merged.efficiency !== "number" || !(merged.efficiency > 0 && merged.efficiency <= 100)) delete merged.efficiency;
   return merged;
 });
 

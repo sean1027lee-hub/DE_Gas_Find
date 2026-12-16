@@ -4,6 +4,15 @@
  * fuel names (Super E10 …) are not translated.
  */
 export const ko = {
+  "pref.target": "목표 가격",
+  "pref.reached": "목표 이하 {n}곳",
+  "pref.gap": "목표까지 {diff}",
+  "pref.all": "전체 보기",
+  "pref.save": "저장",
+  "pref.clear": "삭제",
+  "pref.local": "이 브라우저에만 저장하며 사이트 데이터를 지우면 초기화됩니다.",
+  "pref.efficiency": "평균 연비 (선택)",
+  "pref.invalid": "{min}~{max} 사이의 값을 입력하세요.",
   "app.name": "Tankpreis",
   "common.close": "닫기",
   "common.retry": "다시 시도",
@@ -296,6 +305,7 @@ export const ko = {
   "nav.apple": "Apple 지도",
   "nav.google": "Google 지도",
 
+  "map.center": "검색 반경으로 돌아가기",
   "map.region": "주유소 가격 지도",
   "map.loading": "지도 불러오는 중",
   "map.failed": "지도를 불러오지 못했어요",

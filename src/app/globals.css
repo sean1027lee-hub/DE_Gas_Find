@@ -346,3 +346,57 @@ html:not([data-onboarded]) .tp-boot {
 [data-theme="dark"] .maplibregl-ctrl-attrib-button {
   filter: invert(1);
 }
+
+/* V2: price board, touch controls and navigation */
+:root {
+  --bg: #f3f6fa;
+  --surface-2: #e9eef6;
+  --line: #dce3ee;
+  --ink: #101d34;
+  --accent: #2056d8;
+  --board: #102749;
+  --board-line: #344967;
+  --board-ink: #fff;
+  --board-ink-2: #cbdaef;
+  --radius-card: 20px;
+  --radius-control: 14px;
+}
+:root[data-theme="dark"] {
+  --board: #10223d;
+  --board-ink: #f6faff;
+  --board-ink-2: #c1d1eb;
+  --board-line: #334866;
+}
+.price-board {
+  background-image: linear-gradient(110deg, transparent 38%, #2871cf26);
+  box-shadow: 0 6px 16px #132f5614;
+}
+.price-board .num {
+  font-size: clamp(3rem, 14vw, 3.75rem);
+}
+.price-board a {
+  background: #d4f7ed;
+  color: #093d38;
+}
+.price-board a:hover { background: white; }
+nav [aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 3px;
+  width: 2rem;
+  background: currentColor;
+  border-radius: 0 0 4px 4px;
+}
+nav [aria-current="page"] { position: relative; }
+@media (hover: hover) {
+  li > button:hover { background-color: var(--surface-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:active, .price-board a:active { scale: .985; }
+  button, .price-board a { transition: background-color 150ms, color 150ms, scale 120ms; }
+}
+@media (max-width: 374px) {
+  .control-dock [role="radio"] { padding-inline: .5rem; }
+  .control-dock > div:first-child > div:first-child { min-width: min(100%, 11.5rem); }
+}

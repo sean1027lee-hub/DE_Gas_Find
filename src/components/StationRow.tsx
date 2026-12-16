@@ -3,6 +3,7 @@ import { useT } from "@/i18n";
 import { formatCtDiff, formatDistance } from "@/lib/format";
 import type { RankedStation } from "@/lib/pricing";
 import { FUEL_LABELS, type Fuel } from "@/lib/types";
+import { toggleFavorite } from "@/lib/store";
 import { StarIcon } from "./icons";
 import { AnimatedPrice } from "./Price";
 import { nameWithoutBrand, stationTitle } from "./station-text";
@@ -37,14 +38,14 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
       : `${t("a11y.aboveCheapest", { diff: formatCtDiff(diffToMin).replace("+", "") })} (${t(`tier.${tier}`)})`;
 
   return (
-    <li>
+    <li data-station={station.id} className="flex items-center focus-within:bg-accent-soft">
       <button
         type="button"
         onClick={onSelect}
-        className={`flex min-h-[4.75rem] w-full flex-wrap items-center gap-x-3 gap-y-1 py-3 pr-4 pl-4 text-left transition-colors active:bg-surface-2 ${closed ? "opacity-60" : ""}`}
+        className={`flex min-h-[4.75rem] min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-3 pr-1 pl-4 text-left transition-colors active:bg-surface-2 ${closed ? "opacity-60" : ""}`}
       >
         {/* Accessible name = visible text + hidden connectors, read as one sentence (WCAG 2.5.3). */}
-        <span className="flex min-w-[min(100%,11rem)] flex-1 flex-col justify-center gap-0.5">
+        <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col justify-center gap-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-base leading-tight">
               <strong className="font-semibold" lang="de">
@@ -56,7 +57,7 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
                 </span>
               )}
             </span>
-            {favorite && <StarIcon filled size={14} className="shrink-0 text-ink-2" />}
+
           </span>
           <span className="sr-only">, </span>
           <span className="flex flex-wrap items-center gap-x-1.5 text-meta text-ink-2">
@@ -84,6 +85,11 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
               ))}
           </span>
         </span>
+      </button>
+      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full text-ink-3 aria-pressed:text-accent"
+        aria-label={t("a11y.favorite") + " · " + title + " " + subtitle}
+        aria-pressed={favorite} onClick={() => toggleFavorite(station)}>
+        <StarIcon size={19} filled={favorite} />
       </button>
     </li>
   );
