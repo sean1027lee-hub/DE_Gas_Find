@@ -407,6 +407,7 @@ export const en: Messages = {
   "find.commute": "Commute",
   "find.direct": "Distances are straight from the start until a route is loaded.",
   "find.corridor": "Distance from the route is straight-line. The actual detour may differ.",
+  "error.cooldown": "Too many requests. Try again in {n} seconds.",
   "set.a2hs": "Add to Home Screen",
   "set.a2hsText": "On iPhone, use Safari → Share → Add to Home Screen. On Android, open the Chrome menu → Add to Home screen → Install.",
   "set.about": "About",

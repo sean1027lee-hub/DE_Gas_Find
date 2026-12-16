@@ -409,6 +409,7 @@ export const ko = {
   "find.commute": "출퇴근 경로",
   "find.direct": "도로 경로를 조회하기 전에는 출발지와의 직선거리입니다.",
   "find.corridor": "경로에서 벗어난 직선거리입니다. 실제 우회 거리는 다를 수 있어요.",
+  "error.cooldown": "조회 요청이 많아요. {n}초 후 다시 시도할 수 있어요.",
   "set.a2hs": "홈 화면에 추가",
   "set.a2hsText": "iPhone은 Safari에서 공유 → 홈 화면에 추가, Android는 Chrome 메뉴에서 홈 화면에 추가 → 설치를 선택하세요.",
   "set.about": "정보",

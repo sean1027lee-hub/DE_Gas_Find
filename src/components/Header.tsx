@@ -15,6 +15,7 @@ interface HeaderProps {
   fetchedAt: Date | null;
   now: Date;
   refreshing: boolean;
+  blocked: boolean;
   stale: boolean;
   offline: boolean;
   onRefresh: () => void;
@@ -30,6 +31,7 @@ export function Header({
   fetchedAt,
   now,
   refreshing,
+  blocked,
   stale,
   offline,
   onRefresh,
@@ -69,7 +71,7 @@ export function Header({
       <button
         type="button"
         onClick={onRefresh}
-        disabled={refreshing}
+        disabled={refreshing || blocked}
         className={`flex min-h-11 min-w-11 justify-center shrink-0 items-center gap-1 rounded-full px-1 text-xs font-medium transition-colors ${
           stale || offline ? "bg-warn-soft text-warn-ink" : "text-ink-2 active:bg-surface-2"
         }`}

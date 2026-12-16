@@ -99,16 +99,20 @@ function AppInner() {
   const observations = observationsStore.use();
   const dark = useTheme(settings.theme);
   const online = useOnline();
-  const now = useNow();
+
   const desktop = useMediaQuery("(min-width: 1024px)");
   const nearby = useNearby(hydrated && settings.onboarded);
+  const until = nearby.error?.retryAt;
+  const now = useNow(until ? 1000 : 30000);
+  const wait = until ? Math.max(0, Math.ceil((until - Math.max(now.getTime(), nearby.error?.receivedAt ?? 0)) / 1000)) : 0;
   const [tab, setTab] = useState<Tab>("nearby");
   const [selected, setSelected] = useState<{ station: Station; fetchedAt: string | null } | null>(null);
   const [locationOpen, setLocationOpen] = useState(false);
   const [timingOpen, setTimingOpen] = useState(false);
   const benchmarks = useBenchmarks();
   const [compareFuel, setCompareFuel] = useState<Fuel | null>(null);
-  const [announcement, setAnnouncement] = useState("");
+  const announcement = nearby.status === "ready" && nearby.data
+    ? t("announce.refreshed", { time: formatClock(new Date(nearby.data.fetchedAt)) }) : "";
   const [previewId, setPreviewId] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const headerRef = useMeasuredVar("--header-h");
@@ -185,9 +189,8 @@ function AppInner() {
 
   const { refresh } = nearby;
   const doRefresh = useCallback(async () => {
-    await refresh();
-    setAnnouncement(t("announce.refreshed", { time: formatClock(new Date()) }));
-  }, [refresh, t]);
+    if (!wait) await refresh();
+  }, [refresh, wait]);
 
   const pull = usePullToRefresh(mainRef, doRefresh, !desktop && tab === "nearby" && settings.view === "list");
 
@@ -252,7 +255,7 @@ function AppInner() {
   const split = desktop && tab === "nearby";
   const isMap = !split && tab === "nearby" && settings.view === "map";
   const offline = !online;
-  const errorText = nearby.error ? t(`error.code.${nearby.error.code}` as MessageKey) : "";
+  const errorText = wait ? t("error.cooldown", { n: wait }) : nearby.error ? t(`error.code.${nearby.error.code}` as MessageKey) : "";
 
   const banners = (
     <div className="space-y-2 px-4 empty:hidden [&:not(:empty)]:mb-3">
@@ -264,7 +267,7 @@ function AppInner() {
       )}
       {offline && data && fetchedAt && <Banner tone="warn">{t("banner.offline", { time: formatClock(fetchedAt) })}</Banner>}
       {!offline && nearby.status === "error" && data && (
-        <Banner tone="warn" action={<BannerAction onClick={doRefresh}>{t("common.retry")}</BannerAction>}>
+        <Banner tone="warn" action={!wait && <BannerAction onClick={doRefresh}>{t("common.retry")}</BannerAction>}>
           {t("banner.refreshFailed", { reason: errorText })}
         </Banner>
       )}
@@ -340,8 +343,8 @@ function AppInner() {
       <StatusMessage
         icon={<RefreshIcon size={22} />}
         title={t(isOffline ? "error.offlineTitle" : "error.title")}
-        description={isOffline ? t("error.offlineDesc") : `${errorText} ${t("error.later")}`}
-        actions={<Button onClick={doRefresh}>{t("common.retry")}</Button>}
+        description={isOffline ? t("error.offlineDesc") : wait ? errorText : `${errorText} ${t("error.later")}`}
+        actions={<Button disabled={!!wait} onClick={doRefresh}>{t("common.retry")}</Button>}
       />
     );
   } else if (isMap) {
@@ -407,6 +410,7 @@ function AppInner() {
               fetchedAt={fetchedAt}
               now={now}
               refreshing={busy}
+              blocked={!!wait}
               stale={stale}
               offline={offline}
               onRefresh={doRefresh}

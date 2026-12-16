@@ -28,6 +28,8 @@ export type FetchStatus = "idle" | "loading" | "refreshing" | "ready" | "error";
 export interface FetchError {
   code: ApiError["code"] | "offline" | "network";
   message: string;
+  retryAt?: number;
+  receivedAt?: number;
 }
 
 /** Always fetch the max radius: radius chips then switch instantly without a request. */
@@ -52,6 +54,11 @@ async function fetchJson<T>(url: string, timeoutMs = 10_000): Promise<T> {
   }
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as ApiError | null;
+    if (res.status === 429) {
+      const seconds = Number(res.headers.get("Retry-After"));
+      const delay = Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+      throw { code: "rate_limited", message: "Too many requests", receivedAt: Date.now(), retryAt: Date.now() + delay * 1000 } satisfies FetchError;
+    }
     throw { code: body?.code ?? "upstream", message: body?.error ?? "가격을 불러오지 못했어요." } satisfies FetchError;
   }
   return res.json() as Promise<T>;
@@ -108,17 +115,18 @@ export function useNearby(enabled: boolean) {
   const lastLocateAt = useRef(0);
 
   const load = useCallback(async (target: Place, force: boolean) => {
+    const id = ++requestId.current;
     const current = ignoresCache() ? null : lastResultStore.get();
     if (!force && current) {
       const age = Date.now() - new Date(current.response.fetchedAt).getTime();
       const moved = distanceKm(current.origin, target);
       if (age < FRESH_MS && moved < REFETCH_DISTANCE_KM) {
+        setError(null);
         setStatus("ready");
         return;
       }
     }
-    const id = ++requestId.current;
-    const hasNearbyData = current && distanceKm(current.origin, target) < REFETCH_DISTANCE_KM * 3;
+    const hasNearbyData = current && distanceKm(current.origin, target) < REFETCH_DISTANCE_KM;
     setStatus(hasNearbyData ? "refreshing" : "loading");
     setError(null);
     const g = snapToGrid(target);
@@ -138,8 +146,10 @@ export function useNearby(enabled: boolean) {
     }
   }, []);
 
+  const gpsRequest = useRef(0);
   const applyOrigin = useCallback(
     (next: Origin, force = false) => {
+      if (next.mode !== "gps") { gpsRequest.current++; setLocating(false); }
       setOrigin(next);
       void load(next, force);
     },
@@ -152,20 +162,23 @@ export function useNearby(enabled: boolean) {
       setLocError("unsupported");
       return false;
     }
+    const gpsId = ++gpsRequest.current;
     setLocating(true);
     setLocError(null);
     try {
       const pos = await getPosition();
+      if (gpsId !== gpsRequest.current) return false;
       lastLocateAt.current = Date.now();
       setStalePosition(false);
       const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       updateSettings({ locationMode: "gps", gpsGranted: true });
       applyOrigin({ ...p, label: GPS_LABEL, mode: "gps" });
       void reverseLabel(p).then((label) => {
-        if (label) setOrigin((o) => (o && o.mode === "gps" && o.lat === p.lat ? { ...o, label } : o));
+        if (label) setOrigin((o) => (o && o.mode === "gps" && o.lat === p.lat && o.lng === p.lng ? { ...o, label } : o));
       });
       return true;
     } catch (e) {
+      if (gpsId !== gpsRequest.current) return false;
       const code = (e as GeolocationPositionError).code;
       const err: LocError = code === 1 ? "denied" : code === 3 ? "timeout" : "unavailable";
       setLocError(err);
@@ -180,7 +193,7 @@ export function useNearby(enabled: boolean) {
       });
       return false;
     } finally {
-      setLocating(false);
+      if (gpsId === gpsRequest.current) setLocating(false);
     }
   }, [applyOrigin, load]);
 
@@ -263,12 +276,14 @@ export function useNearby(enabled: boolean) {
     return () => window.removeEventListener("online", onOnline);
   }, [enabled, origin, load]);
 
+  // Never apply a different town's cached results to the active search.
+  const relevant = last && (!origin || distanceKm(last.origin, origin) < REFETCH_DISTANCE_KM) ? last : null;
   return {
     origin,
     /** Where distances are measured from: live origin, else the cached one. */
     effectiveOrigin: (origin ?? last?.origin ?? null) as Place | null,
-    data: last?.response ?? null,
-    dataOrigin: last?.origin ?? null,
+    data: relevant?.response ?? null,
+    dataOrigin: relevant?.origin ?? null,
     status,
     error,
     locating,

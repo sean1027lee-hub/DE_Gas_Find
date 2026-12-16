@@ -1,3 +1,4 @@
+import { createServer, get } from "node:http";
 import { expect, test } from "@playwright/test";
 
 test("locate → list → detail sheet → navigation link", async ({ page }) => {
@@ -58,7 +59,35 @@ test("API key never reaches the client", async ({ page, request }) => {
   }
 });
 
-test("works offline with the last result and labels it", async ({ page, context }) => {
+test("WebKit reopens saved prices after the local server stops", async ({ page, browserName, baseURL }) => {
+  test.skip(browserName !== "webkit", "Chromium uses offline emulation below");
+  // WebKit's offline emulation can abort navigations before dispatching to the worker.
+  const proxy = createServer((req, res) => {
+    const target = new URL(req.url!, baseURL);
+    if (target.origin !== new URL(baseURL!).origin) return res.destroy();
+    get(target, { headers: req.headers }, upstream => {
+      res.writeHead(upstream.statusCode!, upstream.headers);
+      upstream.pipe(res);
+    }).on("error", () => res.destroy());
+  });
+  await new Promise<void>(resolve => proxy.listen(0, "127.0.0.1", resolve));
+  try {
+    const addr = proxy.address();
+    if (!addr || typeof addr === "string") throw Error("No port");
+    await page.goto("http://127.0.0.1:" + addr.port + "/");
+    await page.getByText("내 주변 가격 보기").click();
+    await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  } finally {
+    proxy.close();
+    proxy.closeAllConnections();
+  }
+  await page.reload({waitUntil:"domcontentloaded"});
+  await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
+});
+
+test("works offline with the last result and labels it", async ({ page, context, browserName }) => {
+  test.skip(browserName === "webkit", "Server shutdown test above covers WebKit");
   await page.goto("/");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
   await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
@@ -360,4 +389,28 @@ test("installation is user initiated and installed mode replaces the button", as
 
 test("push stays off in demo",async ({request})=>{
   expect(await (await request.get("/api/alerts")).json()).toEqual({enabled:false});
+});
+
+test.describe("area request failures", () => {
+  test.use({ serviceWorkers: "block" });
+  test("switching towns during a cooldown hides the previous results and allows manual retry", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("내 주변 가격 보기").click();
+    await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
+    await page.route(/api\/stations\?lat=49\.99/, route => route.fulfill({
+      status: 429, headers: { "Retry-After": "3" }, json: { code: "rate_limited" },
+    }), { times: 1 });
+    await page.getByRole("button", { name: /위치 바꾸기/ }).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByRole("searchbox").fill("Mainz");
+    await sheet.getByRole("button", { name: "검색", exact: true }).click();
+    await sheet.getByText("Mainz", { exact: true }).click();
+    await expect(page.getByText(/초 후 다시 시도할 수 있어요/)).toBeVisible();
+    await expect(page.getByText(/내 주변 최저가/)).toHaveCount(0);
+    const retry = page.getByRole("button", { name: "다시 시도", exact: true });
+    await expect(retry).toBeDisabled();
+    await expect(retry).toBeEnabled({ timeout: 7000 });
+    await Promise.all([page.waitForResponse(r => r.url().includes("/api/stations?lat=49.99") && r.ok()), retry.click()]);
+    await expect(page.getByText(/초 후 다시 시도할 수 있어요/)).toHaveCount(0);
+  });
 });
