@@ -1,4 +1,5 @@
 "use client";
+import { PriceAlert, stopAlert } from "./PriceAlert";
 import { LegalLinks } from "./LegalLinks";
 import { useState, type ReactNode } from "react";
 import { LANG_NAMES, LANGS, persistLangCookie, useT } from "@/i18n";
@@ -73,6 +74,7 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
           onSave={v => updateSettings({ targets: { ...settings.targets, [settings.fuel]: v } })} />
       </Section>
 
+      <PriceAlert settings={settings} />
       <Section title={t("set.litresTitle")} note={t("set.litresNote", { litres: settings.litres })}>
         <PreferenceField key={settings.litres} label={t("set.litres") + " · L"} value={settings.litres}
           min={10} max={120} digits={0} step={5} required
@@ -204,7 +206,8 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
             </Button>
             <Button
               className="flex-1 !bg-high !text-white"
-              onClick={() => {
+              onClick={async () => {
+                try { await stopAlert(); } catch { window.alert(t("push.error")); return; }
                 resetAll();
                 setConfirmReset(false);
                 window.location.reload();
