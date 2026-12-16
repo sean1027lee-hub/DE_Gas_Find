@@ -40,6 +40,7 @@ export interface Settings {
   locationMode: LocationMode;
   /** Last searched place when locationMode = "place". */
   place: Place | null;
+  localHistory?: boolean;
   /** The user granted location through our button at least once. */
   gpsGranted: boolean;
   lang: LangPref;
@@ -140,7 +141,7 @@ function createStore<T>(key: string, fallback: T, revive: (raw: unknown) => T) {
       cachedValue = fallback;
       listeners.forEach((l) => l());
     },
-    use: (): T => useSyncExternalStore(subscribe, read, () => fallback),
+    use: (enabled = true): T => useSyncExternalStore(subscribe, enabled ? read : () => fallback, () => fallback),
   };
 }
 

@@ -4,7 +4,7 @@ import { LegalLinks } from "./LegalLinks";
 import { useState, type ReactNode } from "react";
 import { LANG_NAMES, LANGS, persistLangCookie, useT } from "@/i18n";
 import type { NavApp } from "@/lib/nav";
-import { resetAll, updateSettings, type LangPref, type Place, type Settings, type Theme } from "@/lib/store";
+import { observationsStore, resetAll, updateSettings, type LangPref, type Place, type Settings, type Theme } from "@/lib/store";
 import { FUEL_LABELS, FUELS, FUEL_SHORT_LABELS } from "@/lib/types";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
@@ -150,6 +150,15 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
       <Section title={t("set.privacy")}>
         <div className="space-y-2 px-4 py-3.5 text-sm leading-relaxed text-ink-2">
           <p>{t("set.privacyStorage")}</p>
+          <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
+            <input type="checkbox" className="mt-1 size-5 shrink-0" checked={settings.localHistory === true}
+              onChange={event => {
+                const localHistory = event.target.checked;
+                observationsStore.clear();
+                updateSettings({ localHistory });
+              }} />
+            <span>{t("set.historyConsent")}</span>
+          </label>
           <p>{t("set.privacyLocation")}</p>
           <p>{t("set.privacyServices")}</p>
           <p>{t("set.privacyNav")}</p>
@@ -208,6 +217,7 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
               className="flex-1 !bg-high !text-white"
               onClick={async () => {
                 try { await stopAlert(); } catch { window.alert(t("push.error")); return; }
+                persistLangCookie("auto");
                 resetAll();
                 setConfirmReset(false);
                 window.location.reload();

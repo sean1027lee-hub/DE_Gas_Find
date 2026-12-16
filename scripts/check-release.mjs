@@ -12,9 +12,16 @@ function requireValue(name,pattern=/\S/) {
 const https = /^https:\/\/[^/\s]+/;
 requireValue("TANKERKOENIG_API_KEY");
 if (env.TANKERKOENIG_MODE?.trim().toLowerCase()==="mock" || env.TANKERKOENIG_MOCK==="1") missing.push("TANKERKOENIG_MODE (mock)");
-requireValue("NEXT_PUBLIC_CONTACT");
-requireValue("NEXT_PUBLIC_PRIVACY_URL",https);
-requireValue("NEXT_PUBLIC_IMPRESSUM_URL",https);
+requireValue("NEXT_PUBLIC_CONTACT",/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+if (env.NEXT_PUBLIC_PRIVACY_URL) requireValue("NEXT_PUBLIC_PRIVACY_URL",https);
+if (env.NEXT_PUBLIC_IMPRESSUM_URL) requireValue("NEXT_PUBLIC_IMPRESSUM_URL",https);
+if (!env.NEXT_PUBLIC_PRIVACY_URL || !env.NEXT_PUBLIC_IMPRESSUM_URL) {
+  for (const field of ["LEGAL_NAME","LEGAL_STREET","LEGAL_CITY","LEGAL_COUNTRY"]) requireValue(field);
+}
+if (!env.NEXT_PUBLIC_PRIVACY_URL) {
+  requireValue("LEGAL_PROFILE",/^private-hobby$/);
+  if (env.PRICE_ALERTS === "enabled") missing.push("NEXT_PUBLIC_PRIVACY_URL (Web Push)");
+}
 requireValue("UPSTASH_REDIS_REST_URL",https);
 requireValue("UPSTASH_REDIS_REST_TOKEN");
 if (env.PRICE_ALERTS==="enabled") {
