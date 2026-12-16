@@ -256,7 +256,7 @@ test("local target, filtered list, favorite and efficiency conversion", async ({
   await page.goto("/?at=10:30");
   await page.getByText("내 주변 가격 보기").click();
   await page.locator("#hero-label").waitFor();
-  await page.locator("nav").getByText("설정").click();
+  await page.getByRole("button", { name: "설정" }).click();
   const target = page.getByRole("textbox", { name: /Super E10/ });
   await target.fill("1,810");
   await page.getByText("저장", { exact: true }).first().click();
@@ -274,4 +274,19 @@ test("local target, filtered list, favorite and efficiency conversion", async ({
   await expect(rows.first().locator("[aria-pressed]")).toHaveAttribute("aria-pressed", "true");
   await page.getByText("전체 보기", { exact: true }).click();
   expect(await rows.count()).toBeGreaterThan(1);
+});
+
+test("V3 fuel strip, map tab and night gauge share the current search", async ({ page }) => {
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  await page.getByRole("combobox", { name: "검색 반경" }).selectOption("10");
+  await expect(page.locator("#hero-label")).toContainText("10 km");
+  await expect(page.locator(".hero-drop")).toBeVisible();
+  await page.locator("nav").getByText("지도").click();
+  await expect(page.locator("nav [aria-current]")).toHaveText("지도");
+  await page.locator("nav").getByText("주변", { exact: true }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator(".speedometer")).toBeVisible();
+  await expect(page.locator(".gauge-key")).toContainText("주변 평균");
+  await expect(page.locator("#hero-label")).toContainText("10 km");
 });

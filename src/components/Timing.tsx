@@ -66,13 +66,13 @@ export function TimingCard({ model, litres, onOpen }: { model: TimingModel; litr
     <button
       type="button"
       onClick={onOpen}
-      className="mt-2 flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left active:bg-surface-2"
+      className={`mt-3 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left ${PHASE_TONE[a.phase]}`}
     >
       <span className={`grid size-10 shrink-0 place-items-center rounded-full ${PHASE_TONE[a.phase]}`} aria-hidden="true">
         <ClockIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-meta font-medium text-ink-2">{t("timing.title")}</span>
+        <span className="sr-only">{t("timing.title")}</span>
         <span className="block text-ui leading-snug font-bold">{title}</span>
         <span className="block text-meta leading-snug text-ink-2">{extra ?? sub}</span>
       </span>
@@ -108,6 +108,7 @@ export function TimingSheet({
 
   return (
     <BottomSheet open onClose={onClose} title={t("timing.title")}>
+      <div aria-hidden="true" className="alpine" data-light={model.nowHour < 6 || model.nowHour >= 21 ? "night" : model.nowHour >= 16 ? "dusk" : "day"} />
       <p className="text-h2 leading-snug font-extrabold tracking-tight">{title}</p>
       <p className="mt-1 text-ui text-ink-2">{sub}</p>
       {extra && <p className="mt-1 text-ui font-semibold">{extra}</p>}

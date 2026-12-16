@@ -6,7 +6,7 @@
  *   labels it with its timestamp when offline.
  * - Map tiles: not cached (third-party, large).
  */
-const VERSION = "v1";
+const VERSION = "v3";
 const SHELL = `tp-shell-${VERSION}`;
 const STATIC = `tp-static-${VERSION}`;
 const PRECACHE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png"];
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2?|png|svg)$/.test(url.pathname)) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2?|png|svg|webp)$/.test(url.pathname)) {
     event.respondWith(
       caches.open(STATIC).then(async (cache) => {
         const hit = await cache.match(request);

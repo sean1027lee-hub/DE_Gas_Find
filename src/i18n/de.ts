@@ -72,7 +72,8 @@ export const de: Messages = {
   "title.favorites": "Favoriten",
   "title.settings": "Einstellungen",
 
-  "hero.label": "Günstigste in der Nähe · {fuel} · {radius} km",
+  "hero.avg": "Ø",
+  "hero.label": "Günstigste in der Nähe · {fuel} · {radius} km",
   "hero.details": "Details anzeigen",
   "hero.navigate": "Route",
   "hero.navigateAria": "Route zu {name} mit {app}",
@@ -89,8 +90,8 @@ export const de: Messages = {
   "list.withoutPrice": "{n} Tankstellen ohne {fuel}-Preis ausgeblendet.",
   "list.loading": "Preise werden geladen",
 
-  "empty.noneOpen": "Im Umkreis von {radius} km hat gerade keine Tankstelle geöffnet",
-  "empty.noPrice": "Keine Tankstelle mit {fuel}-Preis im Umkreis von {radius} km",
+  "empty.noneOpen": "Im Umkreis von {radius} km hat gerade keine Tankstelle geöffnet",
+  "empty.noPrice": "Keine Tankstelle mit {fuel}-Preis im Umkreis von {radius} km",
   "empty.widen": "Erweitere den Umkreis auf {next} km.",
   "empty.widenBtn": "Auf {next} km erweitern",
   "empty.elsewhere": "Wähle einen anderen Ort oder versuche es später noch einmal.",

@@ -72,7 +72,8 @@ export const en: Messages = {
   "title.favorites": "Favourites",
   "title.settings": "Settings",
 
-  "hero.label": "Cheapest nearby · {fuel} · {radius} km",
+  "hero.avg": "Average",
+  "hero.label": "Cheapest nearby · {fuel} · {radius} km",
   "hero.details": "Show details",
   "hero.navigate": "Directions",
   "hero.navigateAria": "Directions to {name} in {app}",
@@ -89,8 +90,8 @@ export const en: Messages = {
   "list.withoutPrice": "{n} stations without a {fuel} price are hidden.",
   "list.loading": "Loading prices",
 
-  "empty.noneOpen": "No station within {radius} km is open right now",
-  "empty.noPrice": "No station with a {fuel} price within {radius} km",
+  "empty.noneOpen": "No station within {radius} km is open right now",
+  "empty.noPrice": "No station with a {fuel} price within {radius} km",
   "empty.widen": "Try widening the radius to {next} km.",
   "empty.widenBtn": "Widen to {next} km",
   "empty.elsewhere": "Choose another place or check again later.",

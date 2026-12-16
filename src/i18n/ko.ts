@@ -74,7 +74,8 @@ export const ko = {
   "title.favorites": "즐겨찾기",
   "title.settings": "설정",
 
-  "hero.label": "내 주변 최저가 · {fuel} · {radius} km",
+  "hero.avg": "주변 평균",
+  "hero.label": "내 주변 최저가 · {fuel} · {radius} km",
   "hero.details": "자세히 보기",
   "hero.navigate": "길안내",
   "hero.navigateAria": "{name}, {app}로 길안내",
@@ -91,8 +92,8 @@ export const ko = {
   "list.withoutPrice": "{fuel} 가격이 없는 주유소 {n}곳은 목록에서 뺐어요.",
   "list.loading": "가격 불러오는 중",
 
-  "empty.noneOpen": "지금 {radius} km 안에 영업 중인 주유소가 없어요",
-  "empty.noPrice": "{radius} km 안에 {fuel} 가격이 있는 주유소가 없어요",
+  "empty.noneOpen": "지금 {radius} km 안에 영업 중인 주유소가 없어요",
+  "empty.noPrice": "{radius} km 안에 {fuel} 가격이 있는 주유소가 없어요",
   "empty.widen": "반경을 {next} km로 넓혀 보세요.",
   "empty.widenBtn": "{next} km로 넓히기",
   "empty.elsewhere": "다른 위치를 선택하거나 잠시 후 다시 확인해 보세요.",

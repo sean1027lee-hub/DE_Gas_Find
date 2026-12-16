@@ -27,6 +27,7 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
   const closed = !station.isOpen;
   const title = stationTitle(station);
   const subtitle = station.brand ? nameWithoutBrand(station) : "";
+  const brand = title.split(" ")[0].toLowerCase();
   const best = !closed && (isCheapest || diffToMin === 0);
   const hasDistance = Number.isFinite(distanceKm);
 
@@ -42,10 +43,13 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
       <button
         type="button"
         onClick={onSelect}
-        className={`flex min-h-[4.75rem] min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-3 pr-1 pl-4 text-left transition-colors active:bg-surface-2 ${closed ? "opacity-60" : ""}`}
+        className={`flex min-h-[4.75rem] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-3 pr-1 pl-2 text-left transition-colors active:bg-surface-2 ${closed ? "opacity-60" : ""}`}
       >
+        <span aria-hidden="true" className="station-mark" data-brand={brand}>
+          {brand.length <= 4 ? title.split(" ")[0] : title.slice(0, 2).toUpperCase()}
+        </span>
         {/* Accessible name = visible text + hidden connectors, read as one sentence (WCAG 2.5.3). */}
-        <span className="flex min-w-[min(100%,7rem)] flex-1 flex-col justify-center gap-0.5">
+        <span className="flex min-w-[min(100%,5rem)] flex-1 flex-col justify-center gap-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-base leading-tight">
               <strong className="font-semibold" lang="de">

@@ -301,6 +301,7 @@ function AppInner() {
     <>
       <HeroCard
         cheapest={result.cheapest}
+        maximum={Math.max(...result.open.map(item => item.price))}
         average={result.average}
         count={result.open.length}
         fuel={settings.fuel}
@@ -394,6 +395,7 @@ function AppInner() {
           <>
             <h1 className="sr-only">{t("title.nearby")}</h1>
             <Header
+              onSettings={() => setTab("settings")}
               locationLabel={locationLabel}
               locationMode={origin?.mode ?? null}
               locating={nearby.locating}
@@ -405,6 +407,7 @@ function AppInner() {
               offline={offline}
               onRefresh={doRefresh}
             />
+            <ControlDock fuel={settings.fuel} radiusKm={settings.radiusKm} />
           </>
         )}
       </header>
@@ -443,10 +446,12 @@ function AppInner() {
           split ? "left-0 w-[440px]" : `inset-x-0 mx-auto ${tab === "compare" ? "max-w-[560px] lg:max-w-[960px]" : "max-w-[560px]"}`
         }`}
       >
-        {tab === "nearby" && (
-          <ControlDock fuel={settings.fuel} radiusKm={settings.radiusKm} view={settings.view} showViewToggle={!split} />
-        )}
-        <TabBar tab={tab} onChange={setTab} favoriteCount={favorites.length} />
+        <TabBar desktop={desktop} tab={isMap ? "map" : tab} onChange={next => {
+          if (next === "map" || next === "nearby") {
+            updateSettings({view: next === "map" ? "map" : "list"});
+            setTab("nearby");
+          } else setTab(next);
+        }} favoriteCount={favorites.length} />
       </div>
     </>
   );
