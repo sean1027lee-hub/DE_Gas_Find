@@ -1,6 +1,6 @@
 "use client";
 import { useT } from "@/i18n";
-import { formatCtDiff, formatDistance } from "@/lib/format";
+import { formatCtDiff, formatDistance, formatStreet, tidyCase } from "@/lib/format";
 import type { RankedStation } from "@/lib/pricing";
 import { FUEL_LABELS, type Fuel } from "@/lib/types";
 import { toggleFavorite } from "@/lib/store";
@@ -26,7 +26,7 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
   const { station, price, distanceKm, diffToMin, tier, isCheapest } = item;
   const closed = !station.isOpen;
   const title = stationTitle(station);
-  const subtitle = station.brand ? nameWithoutBrand(station) : "";
+  const subtitle = formatStreet(tidyCase(station.street), station.houseNumber) || nameWithoutBrand(station);
   const brand = title.split(" ")[0].toLowerCase();
   const best = !closed && (isCheapest || diffToMin === 0);
   const hasDistance = Number.isFinite(distanceKm);
@@ -51,12 +51,12 @@ export function StationRow({ item, fuel, favorite, onSelect }: StationRowProps) 
         {/* Accessible name = visible text + hidden connectors, read as one sentence (WCAG 2.5.3). */}
         <span className="flex min-w-[min(100%,5rem)] flex-1 flex-col justify-center gap-0.5">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-base leading-tight">
+            <span className="block min-w-0 text-base leading-tight [overflow-wrap:anywhere]">
               <strong className="font-semibold" lang="de">
                 {title}
               </strong>
               {subtitle && (
-                <span className="ml-1.5 text-ink-2" lang="de">
+                <span className="mt-1 block text-sm text-ink-2" lang="de">
                   {subtitle}
                 </span>
               )}

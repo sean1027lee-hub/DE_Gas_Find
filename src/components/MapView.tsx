@@ -10,15 +10,15 @@ import maplibregl, { type Map as MlMap, type Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { translate, useT, type Lang } from "@/i18n";
 import { formatCtDiff, formatDistance, priceParts, priceString } from "@/lib/format";
-import type { LatLng } from "@/lib/geo";
+import { isInGermanyArea, type LatLng } from "@/lib/geo";
 import { navUrl, type NavApp } from "@/lib/nav";
 import type { PriceTier, RankResult, RankedStation } from "@/lib/pricing";
-import type { Station } from "@/lib/types";
+import { FUELS, FUEL_SHORT_LABELS, type Station } from "@/lib/types";
 import { Button, LinkButton } from "./Button";
 import { LocateIcon, CloseIcon, MapIcon, NavigationIcon } from "./icons";
 import { AnimatedPrice } from "./Price";
 import { StatusMessage } from "./StatusMessage";
-import { nameWithoutBrand, stationTitle } from "./station-text";
+import { stationAddress, stationTitle } from "./station-text";
 import { TierBadge, TierIcon, tierIconSvg } from "./Tier";
 
 const STYLES = {
@@ -34,6 +34,7 @@ const PIN_CLASS: Record<PriceTier, string> = {
 };
 
 interface MapViewProps {
+  onArea: (center: LatLng) => void;
   previewId: string | null;
   onPin?: (id: string) => void;
   result: RankResult | null;
@@ -147,7 +148,7 @@ function declutterMarkers(map: MlMap, list: Entry[], selectedId: string | null) 
   }
 }
 
-export default function MapView({ previewId, onPin, result, origin, radiusKm, dark, navApp, onSelect, onShowList }: MapViewProps) {
+export default function MapView({ onArea, previewId, onPin, result, origin, radiusKm, dark, navApp, onSelect, onShowList }: MapViewProps) {
   const { t, lang } = useT();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -155,6 +156,7 @@ export default function MapView({ previewId, onPin, result, origin, radiusKm, da
   const userMarker = useRef<Marker | null>(null);
   const [failed, setFailed] = useState(() => typeof window !== "undefined" && !webglSupported());
   const [styleReady, setStyleReady] = useState(0);
+  const [area, setArea] = useState<LatLng | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const pinCallback = useRef(onPin);
   useEffect(() => {
@@ -193,6 +195,15 @@ export default function MapView({ previewId, onPin, result, origin, radiusKm, da
     map.touchZoomRotate.disableRotation();
     const declutter = () => declutterMarkers(map, markers.current, selectedRef.current);
     map.on("moveend", declutter);
+    map.on("dragend", () => {
+      const centre = map.getCenter();
+      setArea({lat: centre.lat, lng: centre.lng});
+      setSelectedId(null);
+    });
+    map.on("moveend", () => {
+      const {lat,lng} = map.getCenter();
+      setArea(previous => previous ? {lat,lng} : null);
+    });
     map.on("click", () => setSelectedId(null));
     map.on("style.load", () => setStyleReady((n) => n + 1));
     map.on("error", (e) => {
@@ -306,17 +317,24 @@ export default function MapView({ previewId, onPin, result, origin, radiusKm, da
 
   return (
     <div className="relative h-full w-full">
-      <div ref={container} className="h-full w-full" role="region" aria-label={t("map.region")} />
+      <div ref={container} className="isolate h-full w-full" role="region" aria-label={t("map.region")} />
 
       {origin && !selected && (
         <button type="button" aria-label={t("map.center")}
           className="absolute right-3 bottom-16 grid size-12 place-items-center rounded-full bg-surface text-accent shadow-md"
-          onClick={() => mapRef.current?.fitBounds(boundsFor(origin, radiusKm), { padding: 24, duration: 0 })}>
+          onClick={() => { setArea(null); mapRef.current?.fitBounds(boundsFor(origin, radiusKm), { padding: 24, duration: 0 }); }}>
           <LocateIcon size={22} />
         </button>
       )}
 
-      {cheapest && !selected && (
+      {area && !selected && <>
+        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 size-4 -translate-1/2 rounded-full border-[3px] border-white bg-accent shadow-lg" />
+        <button className="absolute top-3 left-1/2 min-h-11 max-w-[90%] -translate-x-1/2 rounded-full bg-accent px-4 font-bold text-accent-ink shadow-lg"
+          disabled={!isInGermanyArea(area)} onClick={() => { onArea(area); setArea(null); }}>
+          {t(isInGermanyArea(area) ? "find.here" : "find.outside")}
+        </button>
+      </>}
+      {cheapest && !selected && !area && (
         <button
           type="button"
           onClick={() => setSelectedId(cheapest.station.id)}
@@ -343,6 +361,7 @@ export default function MapView({ previewId, onPin, result, origin, radiusKm, da
 
       {selected && (
         <MapCard
+          key={selected.station.id}
           item={selected}
           navApp={navApp}
           onDetails={() => onSelect(selected.station)}
@@ -367,19 +386,42 @@ function MapCard({
   const { t } = useT();
   const { station, price, distanceKm, diffToMin, tier, isCheapest } = item;
   const closed = !station.isOpen;
-  const name = `${stationTitle(station)} ${station.brand ? nameWithoutBrand(station) : ""}`.trim();
+  const name = `${stationTitle(station)} ${stationAddress(station)}`.trim();
+  const [level, setLevel] = useState(1);
+  const start = useRef(0);
+  const dragged = useRef(false);
   const app = t(navApp === "apple" ? "nav.apple" : "nav.google");
   return (
     <section
       aria-label={name}
-      className="animate-sheet-in absolute inset-x-3 bottom-3 rounded-[var(--radius-card)] bg-surface p-4 shadow-[0_6px_24px_rgb(0_0_0/0.25)]"
+      className="animate-sheet-in absolute inset-x-3 bottom-14 max-h-[calc(100%-4rem)] overflow-y-auto rounded-[var(--radius-card)] bg-surface px-4 pb-4 shadow-[0_6px_24px_rgb(0_0_0/0.25)]"
     >
+      <button type="button" className="grid min-h-11 w-full touch-none cursor-ns-resize place-items-center"
+        aria-label={t("find.resize") + " " + (level + 1) + "/3"}
+        onPointerDown={e => { start.current = e.clientY; dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerUp={e => {
+          const delta = start.current - e.clientY;
+          if (Math.abs(delta) > 20) {
+            dragged.current = true;
+            setLevel(prev => Math.max(0, Math.min(2, prev + Math.sign(delta))));
+          }
+        }}
+        onClick={e => { if (!dragged.current || !e.detail) setLevel(prev => (prev + 1) % 3); }}
+        onKeyDown={e => {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            setLevel(prev => Math.max(0, Math.min(2, prev + (e.key === "ArrowUp" ? 1 : -1))));
+          }
+        }}>
+        <span className="h-1.5 w-12 rounded-full bg-ink-3"/>
+      </button>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-base leading-tight" lang="de">
             <strong className="font-semibold">{stationTitle(station)}</strong>
-            {station.brand && <span className="ml-1.5 text-ink-2">{nameWithoutBrand(station)}</span>}
+
           </p>
+          <p lang="de" className="text-sm text-ink-2 [overflow-wrap:anywhere]">{stationAddress(station)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-ink-2">
             <span className="tnum">{formatDistance(distanceKm)}</span>
             <span>·</span>
@@ -404,7 +446,13 @@ function MapCard({
           <CloseIcon size={20} />
         </button>
       </div>
-      <div className="mt-3 flex gap-2">
+      {level === 2 && <div className="mt-3 grid grid-cols-3 gap-1">
+        {FUELS.map(f => <div key={f} className="min-w-0 rounded-xl bg-surface-2 p-2 text-sm">
+          <span className="block text-xs text-ink-2">{FUEL_SHORT_LABELS[f]}</span>
+          <strong>{station.prices[f] === null ? "—" : priceString(station.prices[f]) + " €"}</strong>
+        </div>)}
+      </div>}
+      {level > 0 && <div className="mt-3 flex flex-wrap gap-2">
         <LinkButton
           href={navUrl(navApp, station, name)}
           target="_blank"
@@ -418,7 +466,7 @@ function MapCard({
         <Button variant="secondary" onClick={onDetails}>
           {t("map.details")}
         </Button>
-      </div>
+      </div>}
     </section>
   );
 }

@@ -292,3 +292,48 @@ test("V3 fuel strip, map tab and night gauge share the current search", async ({
   await expect(page.locator(".gauge-key")).toContainText("주변 평균");
   await expect(page.locator("#hero-label")).toContainText("10 km");
 });
+
+test("street search disambiguates branches and keeps missing prices accessible", async ({page}) => {
+  await page.route("**/api/stations?*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const station = data.stations.find((s: {brand:string}) => s.brand === "TotalEnergies");
+    data.stations.push({...station, id:"3605db9e-c6b2-4d37-bf6f-b7cd57d394ba", street:"Heidelberger Str.", houseNumber:"55", prices:{...station.prices,e10:null}});
+    await route.fulfill({response,json:data});
+  });
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  const search = page.getByRole("searchbox");
+  await search.fill("TotalEnergies");
+  await expect(page.getByText("Kasinostraße 3", {exact:true}).first()).toBeVisible();
+  await search.fill("Heidelberger Straße 55");
+  await expect(page.getByText("Kasinostraße 3", {exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:/Heidelberger Str. 55.*가격 미확인/}).click();
+  await expect(page.getByRole("dialog")).toContainText("Heidelberger Str. 55");
+});
+
+test("Google Maps via link includes a fuel stop", async ({page}) => {
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  await page.getByRole("button",{name:"경유지 선택"}).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("searchbox").fill("Mainz");
+  await sheet.getByRole("button",{name:"검색",exact:true}).click();
+  await sheet.getByText("Mainz",{exact:true}).click();
+  const link = sheet.getByRole("link").first();
+  await expect(link).toHaveAttribute("href", /waypoints=.+destination=49.9929%2C8.2473/);
+});
+
+test("GPX stays local and offers directions through a station along the track", async ({page}) => {
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  await page.getByRole("button",{name:"경유지 선택"}).click();
+  const file = page.locator("input[type=file]");
+  const gpx = (body: string) => ({name:"route.gpx", mimeType:"application/gpx+xml", buffer:Buffer.from(body)});
+  await file.setInputFiles(gpx("<gpx/>"));
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("GPX");
+  await file.setInputFiles(gpx('<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="49.84" lon="8.65"/><trkpt lat="49.90" lon="8.65"/></trkseg></trk></gpx>'));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("combobox")).toHaveValue("1");
+  await expect(dialog.getByRole("link").first()).toHaveAttribute("href", /origin=49.84%2C8.65&waypoints=.+destination=49.9%2C8.65/);
+});

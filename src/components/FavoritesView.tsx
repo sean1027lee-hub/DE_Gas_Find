@@ -10,7 +10,7 @@ import { FUEL_LABELS, type Fuel, type PricesResponse, type Station } from "@/lib
 import { RefreshIcon, StarIcon } from "./icons";
 import { RowSkeleton, StatusMessage } from "./StatusMessage";
 import { StationRow } from "./StationRow";
-import { nameWithoutBrand, stationTitle } from "./station-text";
+import { stationAddress, stationTitle } from "./station-text";
 
 interface FavoritesViewProps {
   fuel: Fuel;
@@ -19,7 +19,7 @@ interface FavoritesViewProps {
   onSelect: (station: Station, fetchedAt: string | null) => void;
 }
 
-const LIST = "mx-4 mt-1 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface";
+const LIST = "surface-panel mx-4 mt-1 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface";
 
 /** Saved stations, refreshed in one prices.php round trip (server batches by 10). */
 export function FavoritesView({ fuel, origin, now, onSelect }: FavoritesViewProps) {
@@ -114,11 +114,11 @@ export function FavoritesView({ fuel, origin, now, onSelect }: FavoritesViewProp
               onClick={() => onSelect(s, prices?.fetchedAt ?? null)}
               className="flex min-h-16 w-full flex-wrap items-center justify-between gap-x-3 py-3 pr-4 pl-4 text-left opacity-70"
             >
-              <span className="truncate" lang="de">
+              <span className="min-w-0 [overflow-wrap:anywhere]" lang="de">
                 <strong className="font-semibold">{stationTitle(s)}</strong>{" "}
-                <span className="text-ink-2">{s.brand ? nameWithoutBrand(s) : ""}</span>
+                <span className="text-ink-2">{stationAddress(s)}</span>
               </span>
-              <span className="shrink-0 text-meta text-ink-2">{t("fav.noFuel", { fuel: FUEL_LABELS[fuel] })}</span>
+              <span className="shrink-0 text-meta text-ink-2">{t("find.unknown")}</span>
             </button>
           </li>
         ))}
