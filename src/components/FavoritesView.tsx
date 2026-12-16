@@ -55,10 +55,8 @@ export function FavoritesView({ fuel, origin, now, onSelect }: FavoritesViewProp
     () =>
       favorites.map(({ station }) => {
         const update = prices?.prices[station.id];
-        if (!update) return station;
-        // A closed station reports no prices; keep the last known ones rather than blanking.
-        const fresh = Object.fromEntries(Object.entries(update.prices).filter(([, v]) => v !== null));
-        return { ...station, isOpen: update.status === "open", prices: { ...station.prices, ...fresh } };
+        if (!update) return { ...station, prices: { e10: null, e5: null, diesel: null } };
+        return { ...station, isOpen: update.status === "open", prices: update.prices };
       }),
     [favorites, prices],
   );
@@ -105,7 +103,7 @@ export function FavoritesView({ fuel, origin, now, onSelect }: FavoritesViewProp
                 key={item.station.id}
                 item={{ ...item, distanceKm: origin ? item.distanceKm : NaN }}
                 fuel={fuel}
-                favorite={false}
+                favorite
                 onSelect={() => onSelect(item.station, prices?.fetchedAt ?? null)}
               />
             ))}

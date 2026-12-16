@@ -1,22 +1,23 @@
 "use client";
 import { useT, type MessageKey } from "@/i18n";
-import { NearbyIcon, SettingsIcon, StarIcon, TrendIcon } from "./icons";
+import { NearbyIcon, MapIcon, StarIcon, TrendIcon } from "./icons";
 
 export type Tab = "nearby" | "compare" | "favorites" | "settings";
 
-const TABS: { id: Tab; label: MessageKey; Icon: typeof NearbyIcon }[] = [
+type Destination = Tab | "map";
+const TABS: { id: Destination; label: MessageKey; Icon: typeof NearbyIcon }[] = [
   { id: "nearby", label: "tab.nearby", Icon: NearbyIcon },
-  { id: "compare", label: "tab.compare", Icon: TrendIcon },
+  { id: "map", label: "dock.map", Icon: MapIcon },
   { id: "favorites", label: "tab.favorites", Icon: StarIcon },
-  { id: "settings", label: "tab.settings", Icon: SettingsIcon },
+  { id: "compare", label: "tab.compare", Icon: TrendIcon },
 ];
 
-export function TabBar({ tab, onChange, favoriteCount }: { tab: Tab; onChange: (t: Tab) => void; favoriteCount: number }) {
+export function TabBar({ desktop, tab, onChange, favoriteCount }: { desktop: boolean; tab: Destination; onChange: (t: Destination) => void; favoriteCount: number }) {
   const { t } = useT();
   return (
-    <nav aria-label={t("tab.nav")} className="pb-safe border-t border-line">
+    <nav aria-label={t("tab.nav")} className="pb-safe bg-surface border-t border-line">
       <ul className="flex">
-        {TABS.map(({ id, label, Icon }) => {
+        {TABS.filter(item => !desktop || item.id !== "map").map(({ id, label, Icon }) => {
           const active = id === tab;
           return (
             <li key={id} className="min-w-0 flex-1">

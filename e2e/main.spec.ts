@@ -10,7 +10,7 @@ test("locate → list → detail sheet → navigation link", async ({ page }) =>
   // Summary card + list.
   await expect(page.getByText("내 주변 최저가 · Diesel")).toBeVisible();
   await expect(page.getByText(/\d{2}:\d{2} 기준/)).toBeVisible();
-  const rows = page.locator("section[aria-labelledby=list-heading] li button");
+  const rows = page.locator("section[aria-labelledby=list-heading] li button:first-child");
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeGreaterThan(2);
 
@@ -81,7 +81,7 @@ test("no axe violations on list and detail sheet", async ({ page }) => {
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
   await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.locator("section[aria-labelledby=list-heading] li button").first().click();
+  await page.locator("section[aria-labelledby=list-heading] li button:first-child").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.waitForTimeout(400);
   expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual([]);
@@ -201,9 +201,11 @@ test("timing: '지금 넣을까?' explains the 12:00 rule with a 24-hour forecas
   await card.click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("list", { name: "시간대별 가격 흐름 예상" }).getByRole("listitem")).toHaveCount(24);
-  await expect(sheet).toContainText("12시에만 가격을 올릴 수 있어요");
+  await expect(sheet).toContainText("12시에만 휘발유·경유 가격을 올릴 수 있어요");
   // No precise future prices — only directions and ranges.
-  await expect(sheet).toContainText("12시 이후엔 리터당 최대 약 15ct");
+  await expect(sheet).toContainText("인상 폭을 정하지 않아요");
+  await expect(sheet).not.toContainText("최대 약 15ct");
+  await expect(sheet.getByRole("link", { name: /KPAnG/ })).toHaveAttribute("href", "https://www.gesetze-im-internet.de/kpang/__2.html");
   await expect(sheet.getByRole("list", { name: "시간대별 가격 흐름 예상" })).not.toContainText(/\d,\d{3}/);
   expect((await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
 });
@@ -250,4 +252,43 @@ test.describe("Threads in-app browser", () => {
     await expect(page.getByText("Threads 앱 안에서 열려 있어요")).toBeVisible();
     await expect(page.getByRole("button", { name: "주소 복사" })).toBeVisible();
   });
+});
+
+test("local target, filtered list, favorite and efficiency conversion", async ({ page }) => {
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  await page.locator("#hero-label").waitFor();
+  await page.getByRole("button", { name: "설정" }).click();
+  const target = page.getByRole("textbox", { name: /Super E10/ });
+  await target.fill("1,810");
+  await page.getByText("저장", { exact: true }).first().click();
+  await page.getByRole("textbox", { name: "L/100 km" }).fill("8");
+  await page.getByText("저장", { exact: true }).last().click();
+  await page.getByRole("radio", { name: "km/L" }).click();
+  await expect(page.getByRole("textbox", { name: "km/L" })).toHaveValue("12,50");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("tp:settings")!).efficiency)).toBe(8);
+  await page.locator("nav").getByText("주변", { exact: true }).click();
+  await page.getByRole("button", { name: /목표 이하/ }).click();
+  const rows = page.locator("section[aria-labelledby=list-heading] li");
+  await expect(rows).toHaveCount(1);
+  await rows.first().getByRole("button", { name: /즐겨찾기/ }).click();
+  await expect(rows.first().locator("[aria-pressed]")).toHaveAttribute("aria-pressed", "true");
+  await page.getByText("전체 보기", { exact: true }).click();
+  expect(await rows.count()).toBeGreaterThan(1);
+});
+
+test("V3 fuel strip, map tab and night gauge share the current search", async ({ page }) => {
+  await page.goto("/?at=10:30");
+  await page.getByText("내 주변 가격 보기").click();
+  await page.getByRole("combobox", { name: "검색 반경" }).selectOption("10");
+  await expect(page.locator("#hero-label")).toContainText("10 km");
+  await expect(page.locator(".hero-drop")).toBeVisible();
+  await page.locator("nav").getByText("지도").click();
+  await expect(page.locator("nav [aria-current]")).toHaveText("지도");
+  await page.locator("nav").getByText("주변", { exact: true }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator(".speedometer")).toBeVisible();
+  await expect(page.locator(".gauge-key")).toContainText("주변 평균");
+  await expect(page.locator("#hero-label")).toContainText("10 km");
 });

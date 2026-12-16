@@ -46,17 +46,15 @@ describe("advice", () => {
     expect(phaseAt(3)).toBe("night");
   });
 
-  it("before noon: no meaningful saving from waiting; the rise is capped by the ADAC daily spread", () => {
-    const a = advise(1.799, 10.5, (h) => typicalOffsetCt(h), "e10");
+  it("before noon: no meaningful saving from waiting; no claim about the size of a noon rise", () => {
+    const a = advise(1.799, 10.5, (h) => typicalOffsetCt(h));
     expect(a.phase).toBe("beforeNoon");
-    expect(a.noonMaxCt).toBe(15);
+    expect(a).not.toHaveProperty("noonMaxCt");
     expect(a.waitRangeCt === null || a.waitRangeCt[1] <= 1).toBe(true);
-    expect(advise(1.799, 10.5, (h) => typicalOffsetCt(h, "diesel"), "diesel").noonMaxCt).toBe(18);
   });
 
   it("after the raise: waiting may save money, shown as a range", () => {
-    const a = advise(1.899, 12.2, (h) => typicalOffsetCt(h), "e10");
-    expect(a.noonMaxCt).toBeNull();
+    const a = advise(1.899, 12.2, (h) => typicalOffsetCt(h));
     expect(a.waitRangeCt).not.toBeNull();
     const [low, high] = a.waitRangeCt!;
     expect(low).toBeGreaterThanOrEqual(1);
@@ -67,7 +65,7 @@ describe("advice", () => {
   });
 
   it("at night the suggestion is tomorrow morning", () => {
-    const a = advise(1.799, 23, (h) => typicalOffsetCt(h), "e10");
+    const a = advise(1.799, 23, (h) => typicalOffsetCt(h));
     expect(a.phase).toBe("night");
     expect(a.best.hour).toBe(11);
   });

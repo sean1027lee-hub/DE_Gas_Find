@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { formatCt, formatLitrePrice } from "@/lib/format";
 import { useT } from "@/i18n";
 import type { RankResult, SortMode } from "@/lib/pricing";
 import { updateSettings, type Radius } from "@/lib/store";
@@ -21,14 +22,17 @@ interface NearbyListProps {
   onSelect: (station: Station) => void;
   /** Hero card, timing and market context, rendered above the list. */
   top?: ReactNode;
+  bottom?: ReactNode;
+  target?: number;
 }
 
 const NEXT_RADIUS: Record<Radius, Radius | null> = { 2: 5, 5: 10, 10: 25, 25: null };
 
 const LIST = "mx-4 mt-2 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface";
 
-export function NearbyList({ result, loading, fuel, radiusKm, sort, favoriteIds, onSelect, top }: NearbyListProps) {
+export function NearbyList({ result, loading, fuel, radiusKm, sort, favoriteIds, onSelect, top, bottom, target }: NearbyListProps) {
   const { t } = useT();
+  const [filtered, setFiltered] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
 
   if (!result) {
@@ -87,13 +91,26 @@ export function NearbyList({ result, loading, fuel, radiusKm, sort, favoriteIds,
     );
   }
 
+  const matches = target ? open.filter(item => item.price <= target) : [];
+  const active = filtered && !!target;
   const pinned = [...open, ...closed].filter((r) => favoriteIds.has(r.station.id));
 
   return (
     <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
       {top && <div className="px-4">{top}</div>}
 
-      {pinned.length > 0 && (
+      {target && (
+        <div className="mx-4 mt-2 flex flex-wrap items-center justify-between gap-1 rounded-2xl bg-surface px-4 py-2 text-sm">
+          <span>{t("pref.target")} · <b>{formatLitrePrice(target)}</b></span>
+          <button aria-pressed={active} onClick={() => setFiltered(!filtered)}
+            className="min-h-11 rounded-xl bg-accent-soft px-3 font-semibold text-accent-soft-ink">
+            {active ? t("pref.all") : t("pref.reached", { n: matches.length })}
+          </button>
+          {!matches.length && <span className="w-full text-ink-2">{t("pref.gap", { diff: formatCt(result.cheapest!.price - target) })}</span>}
+        </div>
+      )}
+
+      {!active && pinned.length > 0 && (
         <section aria-labelledby="pinned-heading" className="mt-5">
           <h2 id="pinned-heading" className="flex items-center gap-1.5 px-4 text-sm font-semibold text-ink-2">
             <StarIcon size={15} filled /> {t("tab.favorites")}
@@ -102,10 +119,10 @@ export function NearbyList({ result, loading, fuel, radiusKm, sort, favoriteIds,
         </section>
       )}
 
-      <section aria-labelledby="list-heading" className="mt-5">
+      <section aria-labelledby="list-heading" className="mt-3">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-          <h2 id="list-heading" className="text-sm font-semibold text-ink-2">
-            {t("list.openCount", { n: open.length })}
+          <h2 id="list-heading" className="text-base font-bold text-ink">
+            {t("list.openCount", { n: active ? matches.length : open.length })}
           </h2>
           <Segmented<SortMode>
             label={t("list.sort")}
@@ -120,11 +137,12 @@ export function NearbyList({ result, loading, fuel, radiusKm, sort, favoriteIds,
           />
         </div>
         <ul className={LIST} aria-labelledby="list-heading">
-          {open.map((item) => row(item))}
+          {(active ? matches : open).map((item) => row(item))}
         </ul>
       </section>
 
-      {closedSection}
+      {!active && closedSection}
+      <div className="px-4">{bottom}</div>
 
       {withoutPrice > 0 && (
         <p className="mt-4 px-4 text-meta text-ink-3">{t("list.withoutPrice", { fuel: FUEL_LABELS[fuel], n: withoutPrice })}</p>

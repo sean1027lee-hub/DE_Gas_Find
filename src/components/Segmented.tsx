@@ -60,7 +60,7 @@ export function Segmented<T extends string | number>({
               onClick={() => onChange(o.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={`${height} shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors ${
-                checked ? "bg-ink text-surface" : "bg-surface-2 text-ink-2 active:bg-surface-3"
+                checked ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-2 active:bg-surface-3"
               }`}
             >
               {o.label}
@@ -89,7 +89,7 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={`${height} flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-[9px] px-2.5 text-ui font-semibold transition-colors ${
-              checked ? "bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.12)]" : "text-ink-2"
+              checked ? "bg-surface text-accent shadow-[0_1px_2px_rgb(0_0_0/0.12)]" : "text-ink-2"
             }`}
           >
             {o.label}

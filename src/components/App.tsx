@@ -108,6 +108,7 @@ function AppInner() {
   const benchmarks = useBenchmarks();
   const [compareFuel, setCompareFuel] = useState<Fuel | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const headerRef = useMeasuredVar("--header-h");
   const dockRef = useMeasuredVar("--dock-h");
@@ -127,7 +128,7 @@ function AppInner() {
 
   // Remember the cheapest nearby price per fuel (live data only) to learn the local daily pattern.
   useEffect(() => {
-    if (!data || data.source !== "live" || scenario() || !effectiveOrigin) return;
+    if (!TIMING_ENABLED || !data || data.source !== "live" || scenario() || !effectiveOrigin) return;
     const cell = cellOf(effectiveOrigin);
     const time = Date.parse(data.fetchedAt);
     for (const fuel of FUELS) {
@@ -280,6 +281,12 @@ function AppInner() {
 
   const mapView = (
     <MapView
+      previewId={split ? previewId : null}
+      onPin={split ? (id) => {
+        const row = mainRef.current?.querySelector<HTMLElement>(`[data-station="${CSS.escape(id)}"]`);
+        row?.scrollIntoView({ block: "center" });
+        row?.querySelector("button")?.focus({ preventScroll: true });
+      } : undefined}
       result={result}
       origin={effectiveOrigin}
       radiusKm={settings.radiusKm}
@@ -294,6 +301,7 @@ function AppInner() {
     <>
       <HeroCard
         cheapest={result.cheapest}
+        maximum={Math.max(...result.open.map(item => item.price))}
         average={result.average}
         count={result.open.length}
         fuel={settings.fuel}
@@ -304,16 +312,6 @@ function AppInner() {
         onSelect={() => openStation(result.cheapest!.station)}
       />
       {timing && <TimingCard model={timing} litres={settings.litres} onOpen={() => setTimingOpen(true)} />}
-      {insightModel && (
-        <MarketInsight
-          model={insightModel}
-          fuel={settings.fuel}
-          onOpen={() => {
-            setCompareFuel(null);
-            setTab("compare");
-          }}
-        />
-      )}
     </>
   );
 
@@ -355,6 +353,18 @@ function AppInner() {
         sort={settings.sort}
         favoriteIds={favoriteIds}
         onSelect={(s) => openStation(s)}
+        key={settings.fuel + String(settings.targets[settings.fuel])}
+        target={offline || stale || nearby.status === "error" ? undefined : settings.targets[settings.fuel]}
+        bottom={insightModel && (
+          <MarketInsight
+            model={insightModel}
+            fuel={settings.fuel}
+            onOpen={() => {
+              setCompareFuel(null);
+              setTab("compare");
+            }}
+          />
+        )}
         top={listTop}
       />
     );
@@ -385,6 +395,7 @@ function AppInner() {
           <>
             <h1 className="sr-only">{t("title.nearby")}</h1>
             <Header
+              onSettings={() => setTab("settings")}
               locationLabel={locationLabel}
               locationMode={origin?.mode ?? null}
               locating={nearby.locating}
@@ -396,6 +407,7 @@ function AppInner() {
               offline={offline}
               onRefresh={doRefresh}
             />
+            <ControlDock fuel={settings.fuel} radiusKm={settings.radiusKm} />
           </>
         )}
       </header>
@@ -434,10 +446,12 @@ function AppInner() {
           split ? "left-0 w-[440px]" : `inset-x-0 mx-auto ${tab === "compare" ? "max-w-[560px] lg:max-w-[960px]" : "max-w-[560px]"}`
         }`}
       >
-        {tab === "nearby" && (
-          <ControlDock fuel={settings.fuel} radiusKm={settings.radiusKm} view={settings.view} showViewToggle={!split} />
-        )}
-        <TabBar tab={tab} onChange={setTab} favoriteCount={favorites.length} />
+        <TabBar desktop={desktop} tab={isMap ? "map" : tab} onChange={next => {
+          if (next === "map" || next === "nearby") {
+            updateSettings({view: next === "map" ? "map" : "list"});
+            setTab("nearby");
+          } else setTab(next);
+        }} favoriteCount={favorites.length} />
       </div>
     </>
   );
@@ -446,7 +460,13 @@ function AppInner() {
     <>
       {split ? (
         <div className="grid min-h-dvh grid-cols-[440px_minmax(0,1fr)]">
-          <div className="min-w-0 border-r border-line">{page}</div>
+          <div className="min-w-0 border-r border-line"
+            onPointerOver={e => setPreviewId((e.target as Element).closest<HTMLElement>("[data-station]")?.dataset.station ?? null)}
+            onPointerLeave={() => setPreviewId(null)}
+            onFocus={e => setPreviewId(e.target.closest<HTMLElement>("[data-station]")?.dataset.station ?? null)}
+            onBlur={() => setPreviewId(null)}>
+            {page}
+          </div>
           <aside className="sticky top-0 h-dvh" aria-label={t("map.region")}>
             {mapView}
           </aside>

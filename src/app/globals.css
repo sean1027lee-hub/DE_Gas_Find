@@ -346,3 +346,122 @@ html:not([data-onboarded]) .tp-boot {
 [data-theme="dark"] .maplibregl-ctrl-attrib-button {
   filter: invert(1);
 }
+
+/* V2: price board, touch controls and navigation */
+:root {
+  --bg: #f3f6fa;
+  --surface-2: #e9eef6;
+  --line: #dce3ee;
+  --ink: #101d34;
+  --accent: #2056d8;
+  --board: #102749;
+  --board-line: #344967;
+  --board-ink: #fff;
+  --board-ink-2: #cbdaef;
+  --radius-card: 20px;
+  --radius-control: 14px;
+}
+:root[data-theme="dark"] {
+  --board: #10223d;
+  --board-ink: #f6faff;
+  --board-ink-2: #c1d1eb;
+  --board-line: #334866;
+}
+nav [aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 3px;
+  width: 2rem;
+  background: currentColor;
+  border-radius: 0 0 4px 4px;
+}
+nav [aria-current="page"] { position: relative; }
+@media (hover: hover) {
+  li > button:hover { background-color: var(--surface-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:active, .hero-main ~ a:active { scale: .985; }
+  button, .hero-main ~ a { transition: background-color 150ms, color 150ms, scale 120ms; }
+}
+/* V3. The light hero is an open canvas, the night dial shows the local mean. */
+:root {
+  --bg: #fff;
+  --surface-2: #f1f4f9;
+  --accent: #073af2;
+  --ink: #0a101e;
+  --low-soft: #e0f8f2;
+  --low: #006858;
+}
+:root[data-theme="dark"] {
+  --bg: #0d1011;
+  --surface: #15191b;
+  --surface-2: #21262a;
+  --accent: #c3fa36;
+  --accent-ink: #121b01;
+  --accent-soft: #26321b;
+  --accent-soft-ink: #dafc89;
+  --focus: #c3fa36;
+  --low-soft: #1c301f;
+  --low: #c3fa36;
+  --ink: #f8faf8;
+}
+.brand-drop,.hero-drop { background: url(/drop.svg) center/contain no-repeat; }
+.fuel-strip { flex-wrap: wrap; }
+.fuel-strip [role=radiogroup] { border-radius: 100px; padding: 3px; }
+.fuel-strip [role=radio] { border-radius: 100px; min-height: 2.65rem; padding-inline: .5rem; }
+.fuel-strip [aria-checked=true] { color: var(--accent-ink); background: var(--accent); }
+.hero-main {
+  width: 100%; text-align: left; position: relative; display: block;
+  padding: 1.1rem 32% .5rem 0; min-height: 10rem;
+}
+.hero-drop {
+  position: absolute; width: 34%; right: -1%; top: 5%; height: 90%;
+  filter: drop-shadow(0 10px 7px #007bff26);
+}
+.hero-drop::after {
+  content: ""; position: absolute; inset: 93% 0 -3%;
+  background: radial-gradient(ellipse,#0096ff40,transparent 70%);
+}
+#hero-label { display:block; font-size: .875rem; font-weight: 700; text-wrap: balance; }
+.hero-digits { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+.hero-digits .num {
+  font-size: clamp(2.85rem,14vw,3.8rem); letter-spacing: -.055em;
+  font-weight: 850; line-height: 1.18;
+}
+.speedometer { display: none; }
+[data-theme=dark] .brand-drop { filter: grayscale(1) brightness(1.7) sepia(1) hue-rotate(25deg) saturate(6); }
+[data-theme=dark] .hero-drop { display: none; }
+[data-theme=dark] .hero-main { padding: 1rem 0 .45rem; text-align: center; }
+[data-theme=dark] .hero-main:has(.speedometer) { padding-top: clamp(4.3rem,20vw,6.6rem); }
+[data-theme=dark] .speedometer ~ [lang=de] { margin-inline: 10%; }
+[data-theme=dark] .hero-digits { justify-content: center; }
+[data-theme=dark] .speedometer + #hero-label { display: block; margin-inline: 20%; line-height: 1.25; }
+[data-theme=dark] .speedometer {
+  display:block; position:absolute; inset: .4rem 0 auto; width:100%; max-height: 13rem;
+  color: var(--accent); pointer-events:none; filter: drop-shadow(0 0 7px #bcfa302e);
+}
+.gauge-key { margin-top:.5rem; flex-wrap:wrap; gap:.3rem; }
+[data-theme=dark] #hero-saving { text-align:center; }
+.alpine {
+  background: url(/alps.webp) center/cover; aspect-ratio: 3;
+  margin-bottom: 1rem; border-radius: 1rem;
+}
+.alpine[data-light=dusk] { background-color:#ffb684; background-blend-mode:multiply; }
+.alpine[data-light=night] { background-color:#495a93; background-blend-mode:multiply; }
+.station-mark {
+  display:grid; place-items:center; width:2.1rem; height:2.1rem;
+  font-size:.8rem; font-weight:900; letter-spacing:-.03em;
+  background: var(--surface-2); color:var(--ink-2); border-radius: .7rem;
+}
+.station-mark[data-brand=jet] { background:#ffdf12; color:#102995; font-style:italic; }
+.station-mark[data-brand=aral] { background:#0068bf; color:#fff; }
+.station-mark[data-brand=shell] { background:#ffde34; color:#a51b00; }
+.station-mark[data-brand=bft] { background:#d93825; color:white; }
+.station-mark[data-brand=hem] { background:#ffd938; color:#971226; }
+ul[aria-labelledby=list-heading] { box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 359px) {
+  .hero-main { padding-right: 27%; }
+  .hero-drop { width: 27%; }
+  .station-mark { display:none; }
+}

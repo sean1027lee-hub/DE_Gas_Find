@@ -6,7 +6,7 @@
  * ranges only — never a precise future price (see lib/timing.ts).
  */
 import { useT } from "@/i18n";
-import { formatCt, formatEuroRange } from "@/lib/format";
+import { formatEuroRange } from "@/lib/format";
 import { advise, forecast, trendOf, type Curve, type Trend } from "@/lib/timing";
 import type { Fuel } from "@/lib/types";
 import { BottomSheet } from "./BottomSheet";
@@ -35,7 +35,7 @@ const TREND_TIER = { lower: "low", same: "mid", higher: "high" } as const;
 
 function useAdvice(m: TimingModel, litres: number) {
   const { t } = useT();
-  const a = advise(m.nowPrice, m.nowHour, m.curve, m.fuel);
+  const a = advise(m.nowPrice, m.nowHour, m.curve);
   const hourLabel = (h: number) => t("timing.hour", { h });
   const bestIsTomorrow = a.best.inHours > 0 && Math.floor(m.nowHour) + a.best.inHours >= 24;
   const bestWhen =
@@ -45,9 +45,7 @@ function useAdvice(m: TimingModel, litres: number) {
   const worthWaiting = a.waitRangeCt !== null && (a.waitRangeCt[1] / 100) * litres >= 1;
   const extra = worthWaiting
     ? t("timing.waitRange", { when: bestWhen, litres, range: money! })
-    : a.noonMaxCt !== null && a.phase === "beforeNoon"
-      ? t("timing.noonMax", { ct: formatCt(a.noonMaxCt / 100) })
-      : null;
+    : null;
   return {
     a,
     title: t(`timing.${a.phase}.title`),
@@ -66,13 +64,13 @@ export function TimingCard({ model, litres, onOpen }: { model: TimingModel; litr
     <button
       type="button"
       onClick={onOpen}
-      className="mt-2 flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left active:bg-surface-2"
+      className={`mt-3 flex w-full items-center gap-2 rounded-2xl px-3 py-3 text-left ${PHASE_TONE[a.phase]}`}
     >
       <span className={`grid size-10 shrink-0 place-items-center rounded-full ${PHASE_TONE[a.phase]}`} aria-hidden="true">
         <ClockIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-meta font-medium text-ink-2">{t("timing.title")}</span>
+        <span className="sr-only">{t("timing.title")}</span>
         <span className="block text-ui leading-snug font-bold">{title}</span>
         <span className="block text-meta leading-snug text-ink-2">{extra ?? sub}</span>
       </span>
@@ -100,7 +98,7 @@ export function TimingSheet({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { a, title, sub, extra, hourLabel, bestWhen, money } = useAdvice(model, litres);
+  const { title, sub, extra, hourLabel, bestWhen, money } = useAdvice(model, litres);
   const points = forecast(model.nowPrice, model.nowHour, model.curve, 24);
   const deltas = points.map((p) => (p.price - model.nowPrice) * 100);
   const lo = Math.min(...deltas);
@@ -108,13 +106,10 @@ export function TimingSheet({
 
   return (
     <BottomSheet open onClose={onClose} title={t("timing.title")}>
+      <div aria-hidden="true" className="alpine" data-light={model.nowHour < 6 || model.nowHour >= 21 ? "night" : model.nowHour >= 16 ? "dusk" : "day"} />
       <p className="text-h2 leading-snug font-extrabold tracking-tight">{title}</p>
       <p className="mt-1 text-ui text-ink-2">{sub}</p>
       {extra && <p className="mt-1 text-ui font-semibold">{extra}</p>}
-      {a.phase !== "beforeNoon" && a.noonMaxCt !== null && (
-        <p className="mt-1 text-meta text-ink-2">{t("timing.noonMax", { ct: formatCt(a.noonMaxCt / 100) })}</p>
-      )}
-
       <div className="mt-4 flex flex-wrap items-center gap-2 text-meta text-ink-2">
         <span>{t("timing.forecastLabel")}</span>
         <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-semibold">
@@ -180,7 +175,7 @@ export function TimingSheet({
       </dl>
 
       <h3 className="mt-5 text-ui font-bold">{t("timing.why")}</h3>
-      <p className="mt-1 text-meta font-semibold text-ink-2">{t("timing.ruleBasis")}</p>
+      <p className="mt-1 text-meta font-semibold text-ink-2"><a className="underline underline-offset-2" href="https://www.gesetze-im-internet.de/kpang/__2.html" target="_blank" rel="noopener noreferrer">{t("timing.ruleBasis")} · KPAnG § 2</a></p>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">{t("timing.whyRule")}</p>
       <p className="mt-2 text-sm leading-relaxed text-ink-2">{t("timing.whyRange")}</p>
       <p className="mt-2 text-sm leading-relaxed text-ink-2">

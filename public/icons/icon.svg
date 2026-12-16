@@ -1,20 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#13171c"/>
   <g transform="translate(0 0) scale(1)">
-    <rect x="96" y="96" width="320" height="22" rx="11" fill="#7aa5ff"/>
-    <g transform="translate(-24 24)">
-  <g fill="#fff3d6">
-    <!-- 1 -->
-    <path d="M118 178 l44 -26 h30 v212 h-36 v-170 l-30 18 z"/>
-    <!-- , -->
-    <path d="M214 338 h34 v30 l-18 36 h-20 l12 -36 h-8 z"/>
-    <!-- 7 -->
-    <path d="M270 152 h132 v30 l-78 182 h-40 l78 -180 h-92 z"/>
-    <!-- superscript 9 -->
-    <g fill="none" stroke="#fff3d6" stroke-width="22" stroke-linecap="square">
-      <circle cx="452" cy="190" r="27"/>
-      <path d="M478 200 L446 262"/>
-    </g>
-  </g></g>
+    <svg x="36" y="36" width="440" height="440" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+ <defs>
+  <linearGradient id="glass" x1="0" x2=".95" y1=".3" y2=".72">
+   <stop stop-color="#1531ff"/><stop offset=".43" stop-color="#006bff"/><stop offset=".82" stop-color="#00d9ee"/><stop offset="1" stop-color="#00ffd3"/>
+  </linearGradient>
+  <radialGradient id="deep" cx=".35" cy=".45" r=".65">
+   <stop stop-color="#0510bf"/><stop offset=".7" stop-color="#043aff" stop-opacity=".45"/><stop offset="1" stop-color="white" stop-opacity=".8"/>
+  </radialGradient>
+  <linearGradient id="shine" x2=".4" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <path id="d" d="M80 4C68 28 14 71 14 105a66 66 0 1 0 132 0C146 71 92 28 80 4Z"/>
+  <clipPath id="cut"><use href="#d"/></clipPath>
+ </defs>
+ <use href="#d" fill="url(#glass)" stroke="#0c8bff" stroke-width="2"/>
+ <g clip-path="url(#cut)">
+ <path fill="url(#deep)" d="M5 97Q51 56 114 87T154 143L81 194 0 153Z"/>
+ <path fill="url(#shine)" d="M80 5Q29 68 29 111L15 124Q4 84 80 5"/>
+ <path fill="#fff" opacity=".65" d="M88 22Q146 86 137 115Q155 92 88 22"/>
+ <path fill="#efffff" d="M52 174C18 116 159 99 100 82C172 98 57 112 102 174Z"/>
+ <path fill="none" stroke="#0684fa" stroke-width="3" stroke-dasharray="11 10" d="M76 175Q61 144 98 119T113 87"/>
+ <path fill="none" stroke="white" stroke-opacity=".7" stroke-width="2" d="M19 97A62 62 0 1 0 141 97"/>
+ </g>
+</svg>
+
   </g>
 </svg>

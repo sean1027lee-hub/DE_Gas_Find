@@ -110,13 +110,6 @@ export function forecast(nowPrice: number, nowHour: number, curve: Curve, hours 
   });
 }
 
-/**
- * ADAC analysis of ~14,000 stations, May 2026: average gap between a day's highest
- * and lowest price. Used only as an upper bound for the 12:00 rise — we never show
- * a precise per-hour price, because the curve above is a schematic, not measured data.
- */
-export const DAILY_SPREAD_CT: Record<Fuel, number> = { e10: 14.6, e5: 14.6, diesel: 18.4 };
-
 /** The rule this feature rests on; set NEXT_PUBLIC_FUEL_TIMING=off to hide it if the rule changes. */
 export const RULE_SINCE = "2026-04-01";
 export const TIMING_ENABLED = process.env.NEXT_PUBLIC_FUEL_TIMING !== "off";
@@ -142,11 +135,9 @@ export interface Advice {
    * null when the expected difference is under 1 ct.
    */
   waitRangeCt: [number, number] | null;
-  /** Upper bound of the next 12:00 rise (ct/L), shown before noon. */
-  noonMaxCt: number | null;
 }
 
-export function advise(nowPrice: number, nowHour: number, curve: Curve, fuel: Fuel = "e10"): Advice {
+export function advise(nowPrice: number, nowHour: number, curve: Curve): Advice {
   const points = forecast(nowPrice, nowHour, curve, 24);
   const phase = phaseAt(Math.floor(nowHour));
   // Only look ahead until the next raise; after it the comparison is a new day.
@@ -162,7 +153,6 @@ export function advise(nowPrice: number, nowHour: number, curve: Curve, fuel: Fu
     best: { hour: best.hour, inHours: best.inHours },
     // The schematic can over- or understate; show half to the full modelled drop.
     waitRangeCt: dropCt >= 1 ? [Math.max(1, Math.round(dropCt * 0.5)), Math.max(1, Math.round(dropCt))] : null,
-    noonMaxCt: phase === "beforeNoon" || phase === "night" ? Math.round(DAILY_SPREAD_CT[fuel]) : null,
   };
 }
 
