@@ -62,10 +62,8 @@ test("works offline with the last result and labels it", async ({ page, context 
   await page.goto("/");
   await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
   await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
-  // Let the service worker take control and cache the shell.
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload();
-  await expect(page.getByText(/내 주변 최저가/)).toBeVisible();
+  // First offline launch, without a second online load.
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
 
   await context.setOffline(true);
   await page.reload();
@@ -336,4 +334,20 @@ test("GPX stays local and offers directions through a station along the track", 
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("combobox")).toHaveValue("1");
   await expect(dialog.getByRole("link").first()).toHaveAttribute("href", /origin=49.84%2C8.65&waypoints=.+destination=49.9%2C8.65/);
+});
+
+test("installation is user initiated and installed mode replaces the button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "내 주변 가격 보기" }).click();
+  await page.getByRole("button", { name: "설정" }).click();
+  await page.evaluate(() => {
+    const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+      prompt: async () => { window.dispatchEvent(new Event("appinstalled")); },
+    });
+    window.dispatchEvent(event);
+  });
+  const button = page.getByRole("button", { name: "Tankpreis 설치" });
+  await button.click();
+  await expect(page.getByText("홈 화면 앱으로 사용 중입니다.")).toBeVisible();
+  await expect(button).toHaveCount(0);
 });

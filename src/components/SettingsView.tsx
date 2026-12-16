@@ -10,6 +10,7 @@ import { ChevronRightIcon, HomeIcon } from "./icons";
 import { PlaceSearch } from "./PlaceSearch";
 import { Segmented } from "./Segmented";
 import { PreferenceField } from "./PreferenceField";
+import { InstallPanel } from "./ServiceWorker";
 
 
 /** Optional contact line for the privacy notice (Vercel env NEXT_PUBLIC_CONTACT). */
@@ -140,7 +141,7 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
       </Section>
 
       <Section title={t("set.a2hs")}>
-        <p className="px-4 py-3.5 text-ui leading-relaxed text-ink-2">{t("set.a2hsText")}</p>
+        <InstallPanel />
       </Section>
 
       <Section title={t("set.privacy")}>

@@ -29,6 +29,7 @@ import { MarketInsight } from "./MarketInsight";
 import { NearbyList } from "./NearbyList";
 import { Onboarding } from "./Onboarding";
 import { SettingsView } from "./SettingsView";
+import { ServiceWorkerProvider, UpdateNotice } from "./ServiceWorker";
 import { StationSheet } from "./StationSheet";
 import { RowSkeleton, StatusMessage } from "./StatusMessage";
 import { HeroCard, SummarySkeleton } from "./SummaryCard";
@@ -85,7 +86,7 @@ const cellOf = (p: { lat: number; lng: number }) => {
 export function App({ ssrLang }: { ssrLang: Lang }) {
   return (
     <SsrLangContext.Provider value={ssrLang}>
-      <AppInner />
+      <ServiceWorkerProvider><AppInner /></ServiceWorkerProvider>
     </SsrLangContext.Provider>
   );
 }
@@ -255,6 +256,7 @@ function AppInner() {
 
   const banners = (
     <div className="space-y-2 px-4 empty:hidden [&:not(:empty)]:mb-3">
+      <UpdateNotice />
       {data?.source === "mock" && (
         <Banner tone="warn">
           <strong className="font-semibold">{t("banner.mock")}</strong>
