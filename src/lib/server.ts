@@ -73,6 +73,8 @@ export function backend(req: NextRequest): Backend | null {
  */
 const perIp = new RateLimiter(60, 60_000);
 const upstream = new RateLimiter(120, 60_000);
+// Tankerkönig public radius search: one uncached list call per minute per instance.
+const radiusSearch = new RateLimiter(1, 60_000);
 
 export function rateLimited(req: NextRequest): NextResponse | null {
   if (mode() === "mock") return null;
@@ -81,6 +83,9 @@ export function rateLimited(req: NextRequest): NextResponse | null {
 
 function budgeted(transport: Transport): Transport {
   return (path, params) => {
+    if (path === "list.php" && !radiusSearch.hit("list")) {
+      return Promise.reject(new UpstreamError("Radius search cooldown", 429));
+    }
     if (!upstream.hit("all")) return Promise.reject(new UpstreamError("Upstream budget exceeded", 429));
     return transport(path, params);
   };

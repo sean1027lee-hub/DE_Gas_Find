@@ -201,9 +201,11 @@ test("timing: '지금 넣을까?' explains the 12:00 rule with a 24-hour forecas
   await card.click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("list", { name: "시간대별 가격 흐름 예상" }).getByRole("listitem")).toHaveCount(24);
-  await expect(sheet).toContainText("12시에만 가격을 올릴 수 있어요");
+  await expect(sheet).toContainText("12시에만 휘발유·경유 가격을 올릴 수 있어요");
   // No precise future prices — only directions and ranges.
-  await expect(sheet).toContainText("12시 이후엔 리터당 최대 약 15ct");
+  await expect(sheet).toContainText("인상 폭을 정하지 않아요");
+  await expect(sheet).not.toContainText("최대 약 15ct");
+  await expect(sheet.getByRole("link", { name: /KPAnG/ })).toHaveAttribute("href", "https://www.gesetze-im-internet.de/kpang/__2.html");
   await expect(sheet.getByRole("list", { name: "시간대별 가격 흐름 예상" })).not.toContainText(/\d,\d{3}/);
   expect((await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2aa"]).analyze()).violations).toEqual([]);
 });

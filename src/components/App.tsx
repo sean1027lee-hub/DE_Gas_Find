@@ -128,7 +128,7 @@ function AppInner() {
 
   // Remember the cheapest nearby price per fuel (live data only) to learn the local daily pattern.
   useEffect(() => {
-    if (!data || data.source !== "live" || scenario() || !effectiveOrigin) return;
+    if (!TIMING_ENABLED || !data || data.source !== "live" || scenario() || !effectiveOrigin) return;
     const cell = cellOf(effectiveOrigin);
     const time = Date.parse(data.fetchedAt);
     for (const fuel of FUELS) {

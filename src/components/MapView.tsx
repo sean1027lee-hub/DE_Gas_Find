@@ -177,7 +177,10 @@ export default function MapView({ previewId, onPin, result, origin, radiusKm, da
         style: dark ? STYLES.dark : STYLES.light,
         bounds: boundsFor(center, radiusKm),
         fitBoundsOptions: { padding: 24 },
-        attributionControl: { compact: true },
+        attributionControl: {
+          compact: true,
+          customAttribution: '<a href="https://creativecommons.tankerkoenig.de/" target="_blank" rel="noopener">Tankerkönig</a> / MTS-K · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>',
+        },
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,

@@ -148,6 +148,7 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
           <p>{t("set.privacyStorage")}</p>
           <p>{t("set.privacyLocation")}</p>
           <p>{t("set.privacyServices")}</p>
+          <p>{t("set.privacyNav")}</p>
           <p>{t("set.privacyCookies")}</p>
           {CONTACT && <p>{t("set.privacyContact", { contact: CONTACT })}</p>}
         </div>
