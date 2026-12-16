@@ -96,7 +96,7 @@ function AppInner() {
   const hydrated = useHydrated();
   const settings = settingsStore.use();
   const favorites = favoritesStore.use();
-  const observations = observationsStore.use();
+  const observations = observationsStore.use(settings.localHistory === true);
   const dark = useTheme(settings.theme);
   const online = useOnline();
   const now = useNow();
@@ -129,6 +129,7 @@ function AppInner() {
 
   // Remember the cheapest nearby price per fuel (live data only) to learn the local daily pattern.
   useEffect(() => {
+    if (!settings.localHistory) return;
     if (!TIMING_ENABLED || !data || data.source !== "live" || scenario() || !effectiveOrigin) return;
     const cell = cellOf(effectiveOrigin);
     const time = Date.parse(data.fetchedAt);
@@ -139,7 +140,7 @@ function AppInner() {
         observationsStore.set((list) => addObservation(list, { t: time, fuel, price, cell }));
       }
     }
-  }, [data, effectiveOrigin]);
+  }, [data, effectiveOrigin, settings.localHistory]);
 
   const timing: TimingModel | null = useMemo(() => {
     if (!TIMING_ENABLED || !result?.cheapest || !effectiveOrigin) return null;
@@ -150,7 +151,7 @@ function AppInner() {
     const cell = cellOf(effectiveOrigin);
     const fuel = settings.fuel;
     const local = observations.filter((o) => o.cell === cell);
-    const learned = data?.source === "live" ? learnCurve(local, fuel) : null;
+    const learned = settings.localHistory && data?.source === "live" ? learnCurve(local, fuel) : null;
     // Use the local curve only once it has proven itself on the direction of real changes.
     const hitRate = learned ? directionHitRate(local, fuel, learned.curve) : null;
     const trusted = learned && hitRate !== null && hitRate >= 60;
@@ -162,7 +163,7 @@ function AppInner() {
       learnedDays: trusted ? learned.days : null,
       hitRate: trusted ? hitRate : null,
     };
-  }, [result, effectiveOrigin, now, observations, data, settings.fuel]);
+  }, [result, effectiveOrigin, now, observations, data, settings.fuel, settings.localHistory]);
 
   // Local price context: the area's 3-year history, or today's live spread.
   const localArea = useLocalHistory(effectiveOrigin, data?.stations ?? null, data?.source ?? null, benchmarks);
@@ -441,7 +442,7 @@ function AppInner() {
         {tab === "nearby" && !isMap && <div className="pt-1">{banners}</div>}
         {isMap && <div className="shrink-0 pt-1 empty:hidden">{banners}</div>}
         <div className={isMap ? "min-h-0 flex-1" : "pt-1"}>{content}</div>
-        {!isMap && <Attribution />}
+        {!isMap && <Attribution legal={tab !== "settings"} />}
       </main>
 
       <div
