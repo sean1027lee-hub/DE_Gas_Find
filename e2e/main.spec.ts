@@ -320,6 +320,12 @@ test("Google Maps via link includes a fuel stop", async ({page}) => {
   await sheet.getByText("Mainz",{exact:true}).click();
   const link = sheet.getByRole("link").first();
   await expect(link).toHaveAttribute("href", /waypoints=.+destination=49.9929%2C8.2473/);
+  await sheet.getByText("이 기기에 출퇴근 목적지 저장").click();
+  await page.reload();
+  await page.getByRole("button",{name:"경유지 선택"}).click();
+  await expect(sheet.getByText("출퇴근 경로 · Mainz")).toBeVisible();
+  await sheet.getByText("저장한 목적지 삭제").click();
+  await expect(sheet.getByText("출퇴근 경로 · Mainz")).toHaveCount(0);
 });
 
 test("GPX stays local and offers directions through a station along the track", async ({page}) => {
@@ -350,4 +356,9 @@ test("installation is user initiated and installed mode replaces the button", as
   await button.click();
   await expect(page.getByText("홈 화면 앱으로 사용 중입니다.")).toBeVisible();
   await expect(button).toHaveCount(0);
+});
+
+test("push stays off in demo and scheduled checks require authorization",async ({request})=>{
+  expect(await (await request.get("/api/alerts")).json()).toEqual({enabled:false});
+  expect((await request.get("/api/notify")).status()).toBe(403);
 });

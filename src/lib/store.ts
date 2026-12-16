@@ -205,9 +205,15 @@ export function refreshFavoriteSnapshots(stations: Station[]) {
 export function resetAll() {
   settingsStore.clear();
   favoritesStore.clear();
+  commuteStore.clear();
   lastResultStore.clear();
   observationsStore.clear();
 }
 
 /** Inline script for <head>: apply the theme before first paint to avoid a flash. */
 export const THEME_BOOT_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem("${KEYS.settings}")||"{}");var t=s.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";if(s.onboarded)document.documentElement.dataset.onboarded="";}catch(e){}})();`;
+
+export const commuteStore = createStore<Place | null>("tp:commute",null,raw =>
+  isObject(raw) && typeof raw.label === "string" && typeof raw.lat === "number" &&
+  typeof raw.lng === "number" && Math.abs(raw.lat)<=90 && Math.abs(raw.lng)<=180
+    ? {label:raw.label,lat:raw.lat,lng:raw.lng} : null);
