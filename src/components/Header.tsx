@@ -76,6 +76,7 @@ export function Header({
         aria-label={time ? t("header.refreshAria", { time, age: ageText }) : t("header.refresh")}
       >
         {offline && <OfflineIcon size={16} />}
+        {time && <span aria-hidden="true" className={offline || stale ? "size-2 rounded-full bg-warn-ink" : "size-2 rounded-full bg-low"} />}
         <span className="tnum">{text}</span>
         {!offline && <RefreshIcon size={18} className={refreshing ? "animate-spin-slow" : "hidden sm:block"} />}
       </button>

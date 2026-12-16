@@ -281,6 +281,7 @@ function AppInner() {
 
   const mapView = (
     <MapView
+      onArea={point => nearby.selectPlace({ ...snapToGrid(point), label: t("find.center") })}
       previewId={split ? previewId : null}
       onPin={split ? (id) => {
         const row = mainRef.current?.querySelector<HTMLElement>(`[data-station="${CSS.escape(id)}"]`);
@@ -346,6 +347,7 @@ function AppInner() {
   } else {
     content = (
       <NearbyList
+        origin={effectiveOrigin}
         result={result}
         loading={nearby.status === "loading" && !!data}
         fuel={settings.fuel}

@@ -22,6 +22,7 @@ export interface RankedStation {
 }
 
 export interface RankResult {
+  unpriced: { station: Station; distanceKm: number }[];
   open: RankedStation[];
   closed: RankedStation[];
   /** Stations in range that do not report a price for this fuel. */
@@ -69,13 +70,13 @@ export function tierFor(price: number, min: number, t: { low: number; high: numb
 
 export function rankStations(stations: Station[], opts: RankOptions): RankResult {
   const inRange: Omit<RankedStation, "tier" | "diffToMin" | "isCheapest">[] = [];
-  let withoutPrice = 0;
+  const unpriced: RankResult["unpriced"] = [];
   for (const station of stations) {
     const d = distanceKm(opts.origin, station);
     if (d > opts.radiusKm) continue;
     const price = station.prices[opts.fuel];
     if (price === null) {
-      withoutPrice++;
+      unpriced.push({station, distanceKm: d});
       continue;
     }
     inRange.push({ station, price, distanceKm: d });
@@ -100,7 +101,8 @@ export function rankStations(stations: Station[], opts: RankOptions): RankResult
   const cheapest = open.length ? [...open].sort((a, b) => compareRanked(a, b, "price"))[0] : null;
   if (cheapest) cheapest.isCheapest = true;
 
-  return { open, closed, withoutPrice, cheapest, average };
+  unpriced.sort((a, b) => a.distanceKm - b.distanceKm);
+  return { open, closed, unpriced, withoutPrice: unpriced.length, cheapest, average };
 }
 
 /** Savings for a fill-up when paying `cheaper` instead of `reference` per litre. */

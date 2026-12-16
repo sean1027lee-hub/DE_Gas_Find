@@ -23,8 +23,8 @@ interface SettingsViewProps {
 function Section({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
   return (
     <section className="mt-6 first:mt-0">
-      <h2 className="px-4 pb-2 text-sm font-semibold text-ink-2">{title}</h2>
-      <div className="mx-4 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface">{children}</div>
+      <h2 className="px-4 pb-2 text-base font-bold text-ink">{title}</h2>
+      <div className="surface-panel mx-4 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface">{children}</div>
       {note && <p className="px-4 pt-2 text-meta leading-relaxed text-ink-3">{note}</p>}
     </section>
   );

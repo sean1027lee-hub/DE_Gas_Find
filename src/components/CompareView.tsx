@@ -47,7 +47,7 @@ type Scope = "local" | "national";
 
 function Card({ title, sub, children, id }: { title: string; sub?: ReactNode; children: ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="mt-4 rounded-[var(--radius-card)] bg-surface px-4 pt-4 pb-4">
+    <section aria-labelledby={id} className="surface-panel mt-4 rounded-[var(--radius-card)] bg-surface px-4 pt-4 pb-4">
       <h2 id={id} className="text-title font-bold">
         {title}
       </h2>
@@ -615,8 +615,8 @@ function CountryRow({ c, name, max, germany, baseline }: { c: RankedCountry; nam
   return (
     <li className={`grid grid-cols-[minmax(5rem,auto)_1fr_auto] items-center gap-2.5 ${c.isGermany ? "font-bold" : ""}`}>
       <span className={`truncate text-sm ${c.isAggregate ? "text-ink-2" : ""}`}>{name}</span>
-      <span className="h-3 w-full min-w-8" aria-hidden="true">
-        <span className={`block h-full rounded-r-[4px] ${bar}`} style={{ width }} />
+      <span className="h-2.5 w-full min-w-8 rounded-full bg-surface-2" aria-hidden="true">
+        <span className={`block h-full rounded-full ${bar}`} style={{ width }} />
       </span>
       <span className="tnum text-right text-sm whitespace-nowrap">
         {formatLitrePrice(c.price)}

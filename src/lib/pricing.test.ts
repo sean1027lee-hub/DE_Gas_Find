@@ -67,7 +67,7 @@ describe("rankStations", () => {
   });
 
   it("handles an empty result", () => {
-    expect(rankStations([], opts)).toEqual({ open: [], closed: [], withoutPrice: 0, cheapest: null, average: null });
+    expect(rankStations([], opts)).toEqual({ open: [], closed: [], unpriced: [], withoutPrice: 0, cheapest: null, average: null });
   });
 
   it("assigns relative tiers", () => {

@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { closingMinutes } from "@/lib/discovery";
+import { useNow } from "@/hooks/useClientState";
 import { useT } from "@/i18n";
 import { ageParts, formatClock, formatDistance } from "@/lib/format";
 import { distanceKm, type LatLng } from "@/lib/geo";
@@ -53,7 +55,9 @@ const hhmm = (t: string) => t.slice(0, 5);
 export function StationSheet({ station, fuel, origin, fetchedAt, navApp, favorite, onToggleFavorite, onClose }: StationSheetProps) {
   const { t } = useT();
   const { detail, loading, failed } = useDetail(station?.id);
+  const now = useNow();
   if (!station) return null;
+  const remaining = station.isOpen && detail ? closingMinutes(detail, now) : null;
 
   const other: NavApp = navApp === "apple" ? "google" : "apple";
   const appName = (a: NavApp) => t(a === "apple" ? "nav.apple" : "nav.google");
@@ -134,6 +138,7 @@ export function StationSheet({ station, fuel, origin, fetchedAt, navApp, favorit
           <dd className="flex-1">
             {loading && <span className="skeleton block h-4 w-40" role="status" aria-label={t("sheet.hoursLoading")} />}
             {failed && <span className="text-ink-2">{t("sheet.hoursFailed")}</span>}
+            {remaining !== null && <p className="mb-1 font-semibold text-accent">{t("find.closing", { n: remaining })}</p>}
             {detail && detail.wholeDay && <span>{t("sheet.h24")}</span>}
             {detail && !detail.wholeDay && detail.openingTimes.length === 0 && <span className="text-ink-2">{t("sheet.noHours")}</span>}
             {detail && !detail.wholeDay && detail.openingTimes.length > 0 && (

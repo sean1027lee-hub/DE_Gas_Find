@@ -11,7 +11,7 @@
  * Crosshair + tooltip on hover, arrow keys on focus; every value stays reachable
  * through the stats and the table next to the chart.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useId, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { formatIsoDate, formatLitrePrice } from "@/lib/format";
 
@@ -110,6 +110,9 @@ export function TrendChart({ points, average, label, reference, today, names }: 
         .map((seg) => seg.map((p, i) => `${i ? "L" : "M"}${x(p.date).toFixed(1)},${y(p.price).toFixed(1)}`).join(""))
         .join("");
     const path = line(points);
+    const area = segments(points).map(seg =>
+      line(seg) + `L${x(seg[seg.length-1].date)},${HEIGHT-M.bottom} L${x(seg[0].date)},${HEIGHT-M.bottom}Z`
+    ).join("");
     const refPath = refInWindow.length ? line(refInWindow) : "";
     const bandPath = hasBand
       ? segments(points.filter((p) => p.low !== undefined && p.high !== undefined))
@@ -154,7 +157,7 @@ export function TrendChart({ points, average, label, reference, today, names }: 
     // Direct label on the period high of the main line.
     let maxI = 0;
     points.forEach((p, i) => p.price > points[maxI].price && (maxI = i));
-    return { x, y, path, refPath, bandPath, yTicks, xTicks, innerW, maxI };
+    return { x, y, area, path, refPath, bandPath, yTicks, xTicks, innerW, maxI };
   }, [points, average, width, lang, refInWindow, hasBand, today, todayX]);
 
   const indexAt = (clientX: number) => {
@@ -181,6 +184,7 @@ export function TrendChart({ points, average, label, reference, today, names }: 
     return null;
   };
 
+  const fillId = useId();
   const last = points[points.length - 1];
   const maxP = points[geo.maxI];
   const activePoint = active !== null ? points[active] : null;
@@ -228,6 +232,13 @@ export function TrendChart({ points, average, label, reference, today, names }: 
             {tk.label}
           </text>
         ))}
+        <defs>
+          <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="var(--accent)" stopOpacity=".18"/>
+            <stop offset="1" stopColor="var(--accent)" stopOpacity="0"/>
+          </linearGradient>
+        </defs>
+        {!geo.bandPath && <path d={geo.area} fill={`url(#${fillId})`} />}
         {geo.bandPath && <path d={geo.bandPath} fill="var(--band)" stroke="none" />}
         {geo.refPath && (
           <path d={geo.refPath} fill="none" stroke="var(--ink-3)" strokeWidth={1.5} strokeLinejoin="round" strokeOpacity={0.75} />
@@ -241,7 +252,7 @@ export function TrendChart({ points, average, label, reference, today, names }: 
           strokeWidth={1.5}
           strokeDasharray="6 4"
         />
-        <path d={geo.path} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={geo.path} fill="none" stroke="var(--accent)" strokeWidth={2.6} strokeLinejoin="round" strokeLinecap="round" />
         {/* Period high, labelled directly */}
         <circle cx={geo.x(maxP.date)} cy={geo.y(maxP.price)} r={3} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />
         <text

@@ -465,3 +465,21 @@ ul[aria-labelledby=list-heading] { box-shadow: 0 0 0 1px var(--line); }
   .hero-drop { width: 27%; }
   .station-mark { display:none; }
 }
+
+.surface-panel {
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--line), 0 5px 16px #0e224008;
+}
+.station-mark[data-brand="aral"], .station-mark[data-brand="esso"] {
+  background: white center / 90% auto no-repeat;
+  color: transparent;
+}
+.station-mark[data-brand="aral"] { background-image:url("/brands/Aral_Logo.svg"); }
+.station-mark[data-brand="esso"] { background-image:url("/brands/Esso_textlogo.svg"); }
+li[data-station] { scroll-margin-block: 9rem; }
+[data-theme=dark] .hero-main { background: radial-gradient(ellipse at 50% 40%,#bcfa3009,transparent 70%); }
+.hero-drop { filter: drop-shadow(0 10px 12px #0080ed38); }
+@media (prefers-reduced-motion:no-preference) {
+  .station-mark, [data-station] [aria-pressed] svg { transition: transform 160ms ease; }
+  [data-station] [aria-pressed=true] svg { transform:scale(1.13); }
+}
