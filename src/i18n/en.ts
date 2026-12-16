@@ -397,7 +397,7 @@ export const en: Messages = {
   "pwa.apply": "Update",
   "set.processing": "If shared caching is enabled, Upstash holds rounded areas and results for five minutes. GPX files stay on your device. Road routing sends endpoints to the indicated provider. Directions via a stop send all three points to Google Maps.",
   "push.title": "Favourite price alert",
-  "push.info": "On opt-in, Upstash stores your push subscription, station ID, fuel, target and threshold state for up to 30 days. Periodic checks notify you via browser push when the price reaches your target. Values stay fixed until cancellation, which deletes the record.",
+  "push.info": "On opt-in, Upstash stores your push subscription, station ID, fuel, target and threshold state for up to 30 days. Browser push depends on new user searches. No searches means no alerts. Values stay fixed until cancellation, which deletes the record.",
   "push.need": "Set a favourite and target first.",
   "push.on": "Agree and enable alerts",
   "push.off": "Cancel and delete alert",

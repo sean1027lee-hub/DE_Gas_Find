@@ -8,7 +8,7 @@ export const expiry = 30 * 86400;
 export function enabled() {
   return !!(process.env.UPSTASH_REDIS_REST_TOKEN && process.env.UPSTASH_REDIS_REST_URL &&
     process.env.NEXT_PUBLIC_VAPID_KEY && process.env.VAPID_PRIVATE_KEY && process.env.VAPID_SUBJECT &&
-    process.env.CRON_SECRET && process.env.NEXT_PUBLIC_PRIVACY_URL?.startsWith("https://"));
+    process.env.PRICE_ALERTS === "enabled" && process.env.NEXT_PUBLIC_PRIVACY_URL?.startsWith("https://"));
 }
 export function alertKey(sub: Alert["sub"]) {
   return "tp:push:" + createHash("sha256").update(sub.endpoint + "|" + sub.keys.auth).digest("hex");

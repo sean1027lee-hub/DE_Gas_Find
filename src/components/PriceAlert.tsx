@@ -6,6 +6,7 @@ import { FUEL_LABELS } from "@/lib/types";
 import { Button } from "./Button";
 
 const key = process.env.NEXT_PUBLIC_VAPID_KEY;
+const expiration = () => Date.now()+30*86400000;
 const storage = "tp:alert";
 type Saved = { label: string; expires: number };
 async function request(method: string, value: unknown) {
@@ -14,7 +15,7 @@ async function request(method: string, value: unknown) {
   if (!response.ok) throw Error();
 }
 export async function stopAlert() {
-  if ("serviceWorker" in navigator && "PushManager" in window) {
+  if (localStorage.getItem(storage) && "serviceWorker" in navigator && "PushManager" in window) {
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
     if (sub) {
@@ -56,7 +57,7 @@ export function PriceAlert({settings}:{settings:Settings}) {
         if (await Notification.requestPermission() !== "granted") throw Error();
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-        const saved = {label:station.name+" · "+station.street+" "+station.houseNumber+" · "+FUEL_LABELS[settings.fuel]+" ≤ "+target.toFixed(3)+" €/L",expires:Date.now()+30*86400000};
+        const saved = {label:station.name+" · "+station.street+" "+station.houseNumber+" · "+FUEL_LABELS[settings.fuel]+" ≤ "+target.toFixed(3)+" €/L",expires:expiration()};
         localStorage.setItem(storage,JSON.stringify(saved));
         try {
           await request("POST",{sub,station:station.id,fuel:settings.fuel,target});

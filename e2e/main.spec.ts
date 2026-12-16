@@ -358,7 +358,6 @@ test("installation is user initiated and installed mode replaces the button", as
   await expect(button).toHaveCount(0);
 });
 
-test("push stays off in demo and scheduled checks require authorization",async ({request})=>{
+test("push stays off in demo",async ({request})=>{
   expect(await (await request.get("/api/alerts")).json()).toEqual({enabled:false});
-  expect((await request.get("/api/notify")).status()).toBe(403);
 });

@@ -397,7 +397,7 @@ export const de: Messages = {
   "pwa.apply": "Aktualisieren",
   "set.processing": "Bei aktiviertem Cache speichert Upstash gerundete Suchgebiete und Ergebnisse fünf Minuten. GPX bleibt auf dem Gerät. Die Routenanfrage sendet Start und Ziel an den angezeigten Anbieter. Bei Navigation mit Zwischenstopp erhält Google Maps alle drei Punkte.",
   "push.title": "Preisalarm für Favoriten",
-  "push.info": "Bei Anmeldung speichert Upstash Push-Abo, Stations-ID, Kraftstoff, Zielpreis und Schwellenstatus bis zu 30 Tage. Bei regelmäßiger Prüfung wird das Erreichen des Zielpreises per Browser-Push gemeldet. Die Werte bleiben fest. Abmelden löscht den Eintrag.",
+  "push.info": "Bei Anmeldung speichert Upstash Push-Abo, Stations-ID, Kraftstoff, Zielpreis und Schwellenstatus bis zu 30 Tage. Nur neue Nutzerabfragen lösen Browser-Push aus. Ohne Abfrage keine Meldung. Die Werte bleiben fest. Abmelden löscht den Eintrag.",
   "push.need": "Zuerst Favorit und Zielpreis festlegen.",
   "push.on": "Zustimmen und aktivieren",
   "push.off": "Alarm abbestellen und löschen",

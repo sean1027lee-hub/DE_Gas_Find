@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notify";
 import { NextResponse, type NextRequest } from "next/server";
 import { TtlCache } from "@/lib/cache";
 import { backend, cacheHeaders, jsonError, noKeyError, rateLimited, sleep, sourceOf, upstreamError } from "@/lib/server";
@@ -27,10 +28,11 @@ export async function GET(req: NextRequest) {
     for (let i = 0; i < ids.length; i += PRICES_BATCH) batches.push(ids.slice(i, i + PRICES_BATCH));
     const results = await Promise.all(
       batches.map((batch) =>
-        cache.getOrLoad(`${b.mode}:${b.variant}:${batch.join(",")}`, async () => ({
-          prices: await fetchPrices(batch, b.transport),
-          fetchedAt: new Date().toISOString(),
-        })),
+        cache.getOrLoad(`${b.mode}:${b.variant}:${batch.join(",")}`, async () => {
+          const prices = await fetchPrices(batch, b.transport);
+          if (b.mode === "live") notify(prices);
+          return { prices, fetchedAt: new Date().toISOString() };
+        }),
       ),
     );
     const body: PricesResponse = {
