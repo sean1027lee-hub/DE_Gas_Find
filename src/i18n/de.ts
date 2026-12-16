@@ -395,6 +395,7 @@ export const de: Messages = {
   "pwa.ready": "Offline ist nur das letzte gespeicherte Ergebnis verfügbar. Aktuelle Preise und Karten benötigen Internet.",
   "pwa.available": "Neue Version verfügbar.",
   "pwa.apply": "Aktualisieren",
+  "set.processing": "Bei aktiviertem Cache speichert Upstash gerundete Suchgebiete und Ergebnisse fünf Minuten. GPX bleibt auf dem Gerät. Die Routenanfrage sendet Start und Ziel an den angezeigten Anbieter. Bei Navigation mit Zwischenstopp erhält Google Maps alle drei Punkte.",
   "set.a2hs": "Zum Home-Bildschirm",
   "set.a2hsText": "iPhone in Safari über Teilen → Zum Home-Bildschirm. Android im Chrome-Menü über Zum Startbildschirm hinzufügen → Installieren.",
   "set.about": "Info",

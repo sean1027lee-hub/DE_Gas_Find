@@ -1,4 +1,5 @@
 "use client";
+import { LegalLinks } from "./LegalLinks";
 import { useState } from "react";
 import { useT } from "@/i18n";
 import type { LocError } from "@/hooks/useNearby";
@@ -141,6 +142,7 @@ export function Onboarding({ settings, locating, locError, onLocate, onHome, onP
           </Button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-ink-3">{t("onb.privacy")}</p>
+        <LegalLinks />
       </div>
     </main>
   );

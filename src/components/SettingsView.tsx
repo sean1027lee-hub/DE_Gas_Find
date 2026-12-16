@@ -1,4 +1,5 @@
 "use client";
+import { LegalLinks } from "./LegalLinks";
 import { useState, type ReactNode } from "react";
 import { LANG_NAMES, LANGS, persistLangCookie, useT } from "@/i18n";
 import type { NavApp } from "@/lib/nav";
@@ -150,6 +151,8 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
           <p>{t("set.privacyLocation")}</p>
           <p>{t("set.privacyServices")}</p>
           <p>{t("set.privacyNav")}</p>
+          <p>{t("set.processing")}</p>
+          <LegalLinks />
           <p>{t("set.privacyCookies")}</p>
           {CONTACT && <p>{t("set.privacyContact", { contact: CONTACT })}</p>}
         </div>

@@ -395,6 +395,7 @@ export const en: Messages = {
   "pwa.ready": "Only the last saved results are available offline. Current prices and maps require internet.",
   "pwa.available": "New version available.",
   "pwa.apply": "Update",
+  "set.processing": "If shared caching is enabled, Upstash holds rounded areas and results for five minutes. GPX files stay on your device. Road routing sends endpoints to the indicated provider. Directions via a stop send all three points to Google Maps.",
   "set.a2hs": "Add to Home Screen",
   "set.a2hsText": "On iPhone, use Safari → Share → Add to Home Screen. On Android, open the Chrome menu → Add to Home screen → Install.",
   "set.about": "About",

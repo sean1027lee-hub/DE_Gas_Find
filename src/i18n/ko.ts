@@ -397,6 +397,7 @@ export const ko = {
   "pwa.ready": "오프라인에서는 저장된 마지막 조회 결과만 볼 수 있습니다. 최신 가격과 지도는 인터넷 연결이 필요합니다.",
   "pwa.available": "새 버전이 있습니다.",
   "pwa.apply": "업데이트",
+  "set.processing": "공유 캐시 사용 시 반올림한 검색 지역과 결과가 Upstash에 5분간 저장돼요. GPX 파일은 기기에서 처리해요. 도로 경로를 요청하면 표시된 제공자에게 출발·도착 좌표가, 경유 길안내를 열면 Google 지도에 출발·경유·도착 좌표가 전달돼요.",
   "set.a2hs": "홈 화면에 추가",
   "set.a2hsText": "iPhone은 Safari에서 공유 → 홈 화면에 추가, Android는 Chrome 메뉴에서 홈 화면에 추가 → 설치를 선택하세요.",
   "set.about": "정보",
