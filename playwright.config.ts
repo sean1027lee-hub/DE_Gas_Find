@@ -1,16 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3210;
+const webkit = process.env.PWA_WEBKIT === "1";
 
 export default defineConfig({
   testDir: "e2e",
   timeout: 30_000,
   retries: 0,
+  grep: webkit ? /WebKit reopens|cooldown|installation is|locate →|German device|GPX/ : undefined,
+  grepInvert: webkit ? undefined : /WebKit reopens/,
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...devices["iPhone 13"],
-    // iPhone 13 = 390×844; run it in Chromium (WebKit is not needed for this flow).
-    browserName: "chromium",
+    browserName: webkit ? "webkit" : "chromium",
     viewport: { width: 390, height: 844 },
     locale: "ko-KR",
     timezoneId: "Europe/Berlin",

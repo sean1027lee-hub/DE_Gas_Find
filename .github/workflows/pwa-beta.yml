@@ -1,0 +1,31 @@
+name: PWA beta checks
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: beta-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TANKERKOENIG_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --maxWorkers=2
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      - run: npm run typecheck
+      - run: npm run e2e
+        env:
+          PWA_WEBKIT: '1'

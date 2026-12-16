@@ -407,6 +407,7 @@ export const de: Messages = {
   "find.commute": "Pendelstrecke",
   "find.direct": "Ohne Route wird die Luftlinie vom Start angezeigt.",
   "find.corridor": "Angezeigt wird die Luftlinie zur Route. Der tatsächliche Umweg kann abweichen.",
+  "error.cooldown": "Zu viele Anfragen. In {n} Sekunden erneut versuchen.",
   "set.a2hs": "Zum Home-Bildschirm",
   "set.a2hsText": "iPhone in Safari über Teilen → Zum Home-Bildschirm. Android im Chrome-Menü über Zum Startbildschirm hinzufügen → Installieren.",
   "set.about": "Info",
