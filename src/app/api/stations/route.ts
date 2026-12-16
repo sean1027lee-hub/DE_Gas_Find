@@ -1,3 +1,5 @@
+import { notify } from "@/lib/notify";
+import { sharedEnabled, sharedList } from "@/lib/shared";
 import { NextResponse, type NextRequest } from "next/server";
 import { TtlCache } from "@/lib/cache";
 import { isInGermanyArea, isValidLatLng, snapToGrid } from "@/lib/geo";
@@ -35,12 +37,17 @@ export async function GET(req: NextRequest) {
   const key = `${b.mode}:${b.variant}:${grid.lat.toFixed(2)},${grid.lng.toFixed(2)}:${radius}`;
 
   try {
-    const data = await cache.getOrLoad(key, async () => ({
-      stations: await fetchList(grid.lat, grid.lng, radius, b.transport),
-      fetchedAt: new Date().toISOString(),
-      source: sourceOf(b),
-    }));
-    return NextResponse.json(data, { headers: cacheHeaders(TTL_SECONDS, b) });
+    const load = async () => {
+      const stations = await fetchList(grid.lat, grid.lng, radius, b.transport);
+      if (b.mode === "live") notify(Object.fromEntries(stations.map(s => [s.id,{
+        status:s.isOpen ? "open" : "closed", prices:s.prices,
+      }])));
+      return { stations, fetchedAt: new Date().toISOString(), source: sourceOf(b) };
+    };
+    const shared = b.mode === "live" && sharedEnabled();
+    const data = shared ? await sharedList(key, load) : await cache.getOrLoad(key, load);
+    const age = Math.max(0, Math.ceil((Date.now() - Date.parse(data.fetchedAt)) / 1000));
+    return NextResponse.json(data, { headers: cacheHeaders(shared ? Math.max(0, TTL_SECONDS - age) : TTL_SECONDS, b) });
   } catch (e) {
     return upstreamError(e);
   }

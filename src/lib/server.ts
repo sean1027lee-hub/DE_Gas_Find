@@ -1,4 +1,5 @@
 import "server-only";
+import { reserveCall, sharedEnabled } from "./shared";
 import { NextResponse, type NextRequest } from "next/server";
 import { mockDetailResponse, mockListResponse, mockPricesResponse, type MockScenario } from "./mock/api";
 import { clientIp, RateLimiter } from "./rateLimit";
@@ -87,7 +88,7 @@ function budgeted(transport: Transport): Transport {
       return Promise.reject(new UpstreamError("Radius search cooldown", 429));
     }
     if (!upstream.hit("all")) return Promise.reject(new UpstreamError("Upstream budget exceeded", 429));
-    return transport(path, params);
+    return sharedEnabled() ? reserveCall().then(() => transport(path, params)) : transport(path, params);
   };
 }
 

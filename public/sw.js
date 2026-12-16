@@ -41,3 +41,14 @@ self.addEventListener("fetch", event => {
     ));
   }
 });
+
+self.addEventListener("push", event => {
+  const body = event.data?.json()?.body;
+  event.waitUntil(self.registration.showNotification("Tankpreis", {
+    body, icon: "/icons/icon-192.png", tag: "target-price",
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow("/"));
+});
