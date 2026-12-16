@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "check:release": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.24.1",
