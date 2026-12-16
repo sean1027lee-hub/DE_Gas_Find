@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../globals.css";
-import { ServiceWorker } from "@/components/ServiceWorker";
 import { LANGS, type Lang } from "@/i18n/langs";
 import { THEME_BOOT_SCRIPT } from "@/lib/store";
 
@@ -64,7 +63,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </head>
       <body>
         {children}
-        <ServiceWorker />
       </body>
     </html>
   );
