@@ -15,10 +15,8 @@ import { PreferenceField } from "./PreferenceField";
 import { InstallPanel } from "./ServiceWorker";
 
 
-/** Optional contact line for the privacy notice (Vercel env NEXT_PUBLIC_CONTACT). */
-const CONTACT = process.env.NEXT_PUBLIC_CONTACT?.trim() ?? "";
-
 interface SettingsViewProps {
+  contact: string;
   settings: Settings;
   currentPosition: Place | null;
 }
@@ -33,7 +31,7 @@ function Section({ title, children, note }: { title: string; children: ReactNode
   );
 }
 
-export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
+export function SettingsView({ contact, settings, currentPosition }: SettingsViewProps) {
   const { t } = useT();
   const [homeOpen, setHomeOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -165,7 +163,7 @@ export function SettingsView({ settings, currentPosition }: SettingsViewProps) {
           <p>{t("set.processing")}</p>
           <LegalLinks />
           <p>{t("set.privacyCookies")}</p>
-          {CONTACT && <p>{t("set.privacyContact", { contact: CONTACT })}</p>}
+          {contact && <p>{t("set.privacyContact", { contact })}</p>}
         </div>
       </Section>
 

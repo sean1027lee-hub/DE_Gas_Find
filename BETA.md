@@ -9,7 +9,7 @@ Vercel에서 해당 프로젝트의 Settings → Environment Variables를 열고
 | 확인 항목 | 통과 기준 |
 |---|---|
 | 가격 | 자체 Tankerkönig 키를 사용하고 샘플 표시가 없으며 가격 기준 시각이 보임 |
-| 운영자 | NEXT_PUBLIC_CONTACT에 연락처가 있고 설정에 표시됨 |
+| 운영자 | NEXT_CONTACT에 연락처가 있고 설정에 표시됨 |
 | 문서 | NEXT_PUBLIC_PRIVACY_URL, NEXT_PUBLIC_IMPRESSUM_URL에 실제 공개 HTTPS 주소를 입력하고 위치 허용 전에 두 문서가 열림 |
 | 공유 한도 | 여러 인스턴스에서 같은 전용 Upstash를 사용하고 별도 지역 조회 제한이 안내됨 |
 | 알림 | 기본값은 비활성. 실제 신청·수신·해제 및 서버 삭제를 검증한 뒤에만 켬 |

@@ -1,4 +1,5 @@
 // Configuration preflight only. Never print environment values.
+import { contactEmail, legalValue } from "../src/lib/legal-config.mjs";
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
 for (const name of [".env.production.local",".env.local",".env.production",".env"]) {
@@ -12,14 +13,14 @@ function requireValue(name,pattern=/\S/) {
 const https = /^https:\/\/[^/\s]+/;
 requireValue("TANKERKOENIG_API_KEY");
 if (env.TANKERKOENIG_MODE?.trim().toLowerCase()==="mock" || env.TANKERKOENIG_MOCK==="1") missing.push("TANKERKOENIG_MODE (mock)");
-requireValue("NEXT_PUBLIC_CONTACT",/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+if (!contactEmail(env)) missing.push("NEXT_CONTACT (or NEXT_PUBLIC_CONTACT)");
 if (env.NEXT_PUBLIC_PRIVACY_URL) requireValue("NEXT_PUBLIC_PRIVACY_URL",https);
 if (env.NEXT_PUBLIC_IMPRESSUM_URL) requireValue("NEXT_PUBLIC_IMPRESSUM_URL",https);
 if (!env.NEXT_PUBLIC_PRIVACY_URL || !env.NEXT_PUBLIC_IMPRESSUM_URL) {
-  for (const field of ["LEGAL_NAME","LEGAL_STREET","LEGAL_CITY","LEGAL_COUNTRY"]) requireValue(field);
+  for (const field of ["LEGAL_NAME","LEGAL_STREET","LEGAL_CITY","LEGAL_COUNTRY"]) if (!legalValue(env[field])) missing.push(field);
 }
 if (!env.NEXT_PUBLIC_PRIVACY_URL) {
-  requireValue("LEGAL_PROFILE",/^private-hobby$/);
+  if (legalValue(env.LEGAL_PROFILE) !== "private-hobby") missing.push("LEGAL_PROFILE");
   if (env.PRICE_ALERTS === "enabled") missing.push("NEXT_PUBLIC_PRIVACY_URL (Web Push)");
 }
 requireValue("UPSTASH_REDIS_REST_URL",https);
