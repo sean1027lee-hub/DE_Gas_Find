@@ -14,7 +14,7 @@
 ### V3.6 운영자 정보
 
 - 독일어 개인정보처리방침은 `/datenschutz`, 운영자 정보는 `/impressum`입니다. 첫 화면과 설정, 목록 하단에서 엽니다. 외부 HTTPS 문서를 쓰는 경우에만 `NEXT_PUBLIC_PRIVACY_URL` 및 `NEXT_PUBLIC_IMPRESSUM_URL`을 지정하세요.
-- Vercel의 운영 환경에만 `LEGAL_NAME`, `LEGAL_STREET`, `LEGAL_CITY`(우편번호 포함), `LEGAL_COUNTRY`, `NEXT_PUBLIC_CONTACT`(이메일)를 등록합니다. 추가 연락처가 있다면 `LEGAL_CONTACT_EXTRA`에 입력하세요. 입력한 값은 배포 시 누구나 볼 수 있고 오프라인 캐시에도 저장됩니다. 실제 값은 Git에 올리지 마세요.
+- Vercel의 운영 환경에만 `LEGAL_NAME`, `LEGAL_STREET`, `LEGAL_CITY`(우편번호 포함), `LEGAL_COUNTRY`, `NEXT_CONTACT`(이메일)를 등록합니다. 기존 NEXT_PUBLIC_CONTACT도 지원하며 두 값이 있으면 NEXT_CONTACT가 우선합니다. 추가 연락처가 있다면 `LEGAL_CONTACT_EXTRA`에 입력하세요. 입력한 값은 배포 시 누구나 볼 수 있고 오프라인 캐시에도 저장됩니다. 실제 값은 Git에 올리지 마세요.
 - `LEGAL_PROFILE=private-hobby`는 개인 무료 서비스, Vercel Hobby, 외부 로그 전송 없음, `PRICE_ALERTS=disabled`인 경우에만 사용합니다. 설정을 바꾼 뒤 재빌드하고 두 페이지에 초안 표시가 없는지 확인하세요. 운영 방식이나 계약 변경 시 문서를 재검토하세요. [Vercel DPA](https://vercel.com/legal/dpa)의 적용 범위와 [DSGVO 제28조](https://eur-lex.europa.eu/eli/reg/2016/679/oj) 충족 여부는 별도로 확인해야 합니다.
 - [MStV §18](https://www.gesetze-bayern.de/Content/Document/MStV-18)에 따라 개인·가족 용도로만 한정되지 않는 공개 서비스의 표기를 준비했습니다. 지역별 가격 학습은 설정에서 동의한 경우에만 적용됩니다. 동의를 끄면 기록을 삭제합니다. 이전 버전의 기록은 동의 전 읽지 않으며 전체 초기화 또는 새로 동의할 때 삭제됩니다.
 - 운영자 성명·주소·연락처와 [DDG §5](https://www.gesetze-im-internet.de/ddg/__5.html) 해당 사항을 확인하세요. 개인정보 문서에는 처리 목적과 법적 근거, Vercel·Upstash·지도·푸시 제공자, 국외 이전, 보존 기간, 동의 철회와 정보주체 권리 및 문의 방법을 실제 계약과 운영 지역에 맞춰 기재하세요.
@@ -127,4 +127,4 @@
 - 서버리스 인스턴스는 메모리를 공유하지 않습니다. 다중 인스턴스 배포 전 키 단위 공유 제한과 이용 범위를 공급자에게 확인하세요. 자체 키와 유효한 연락처를 사용하고, 정기 백그라운드 조회와 대량 수집은 피하세요. 주유소·석유업체 및 관계사는 사용 대상에서 제외됩니다. 목표 가격 필터는 사용자가 직접 켭니다. 앱 스토어 배포 시 소개에도 출처를 표시하세요.
 - **가격 출처** [Tankerkönig](https://creativecommons.tankerkoenig.de/) / MTS-K, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 거리·가격순 정렬, 평균, 절약액 및 시간대별 추정은 앱이 계산합니다.
 - **로컬 저장** 마지막 검색 위치와 저장한 집 위치는 정밀 좌표를 포함할 수 있습니다. 주변 가격 조회에는 약 1km로 반올림한 위치를 전송합니다. 즐겨찾기 가격 조회에는 주유소 ID를, 길안내에는 선택한 지도 서비스에 목적지를 전달합니다. 설정 초기화 시 마지막 검색 위치와 가격 기록도 삭제됩니다.
-- **개인정보 안내**: 설정 탭 "개인정보"(ko/de/en). Vercel 환경변수 `NEXT_PUBLIC_CONTACT`(예: 문의용 이메일)를 넣고 Redeploy하면 문의처 줄이 나타납니다.
+- **개인정보 안내**: 설정 탭 "개인정보"(ko/de/en). Vercel 환경변수 `NEXT_CONTACT`(예: 문의용 이메일)를 넣고 Redeploy하면 문의처 줄이 나타납니다.

@@ -1,9 +1,10 @@
+import { legalValue } from "@/lib/legal-config.mjs";
 import { Operator } from "../Operator";
 
 export const metadata = { title: "Datenschutzerklärung · Tankpreis" };
 
 export default function Datenschutz() {
-  const hobby = process.env.LEGAL_PROFILE === "private-hobby";
+  const hobby = legalValue(process.env.LEGAL_PROFILE) === "private-hobby";
   const shared = !!process.env.UPSTASH_REDIS_REST_URL;
   const route = process.env.NEXT_PUBLIC_OSRM_URL;
   return <>

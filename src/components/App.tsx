@@ -83,15 +83,15 @@ const cellOf = (p: { lat: number; lng: number }) => {
 };
 
 /** Entry point: provides the language the server rendered with (see proxy.ts). */
-export function App({ ssrLang }: { ssrLang: Lang }) {
+export function App({ ssrLang, contact }: { ssrLang: Lang; contact: string }) {
   return (
     <SsrLangContext.Provider value={ssrLang}>
-      <ServiceWorkerProvider><AppInner /></ServiceWorkerProvider>
+      <ServiceWorkerProvider><AppInner contact={contact} /></ServiceWorkerProvider>
     </SsrLangContext.Provider>
   );
 }
 
-function AppInner() {
+function AppInner({ contact }: { contact: string }) {
   const { t } = useT();
   const hydrated = useHydrated();
   const settings = settingsStore.use();
@@ -337,7 +337,7 @@ function AppInner() {
   } else if (tab === "favorites") {
     content = <FavoritesView fuel={settings.fuel} origin={effectiveOrigin} now={now} onSelect={(s, at) => openStation(s, at)} />;
   } else if (tab === "settings") {
-    content = <SettingsView settings={settings} currentPosition={origin?.mode === "gps" ? origin : null} />;
+    content = <SettingsView contact={contact} settings={settings} currentPosition={origin?.mode === "gps" ? origin : null} />;
   } else if (!data && nearby.status === "error") {
     const isOffline = nearby.error?.code === "offline";
     content = (
